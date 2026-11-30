@@ -1,33 +1,36 @@
-# Copyright 2021 Studio73 - Ethan Hildick <ethan@studio73.es>
+# Copyright 2024 Susanna Fort (https://github.com/vandekul)
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-
-
-from odoo import _, api, models, fields
-from odoo.exceptions import UserError
+from odoo import fields, models
 
 
 class StockPicking(models.Model):
     _inherit = "stock.picking"
 
-    packlink_pro_reference = fields.Char(string='Packlink Reference', help='Packlink PRO Reference Package')
-    packlink_pro_service_selected = fields.Char(string='Carrier Name', help='Carrier Name Selected from Packlink PRO')
-    packlink_pro_service_selected_id = fields.Integer(string='Carrier Name ID', help='Identifier from carrier selected Packlink PRO')
-    packlink_pro_length = fields.Float("Length")
-    packlink_pro_height = fields.Float("Height")
-    packlink_pro_width = fields.Float("Width")
-    packlink_pro_customs_required = fields.Boolean("Customs required")
-
-
+    packlink_pro_reference = fields.Char(
+        string="Packlink PRO reference", copy=False, readonly=True
+    )
+    packlink_pro_service_selected = fields.Char(
+        string="Packlink PRO service", copy=False
+    )
+    packlink_pro_service_selected_id = fields.Integer(
+        string="Packlink PRO service ID", copy=False
+    )
+    packlink_pro_length = fields.Float(string="Package length", copy=False)
+    packlink_pro_height = fields.Float(string="Package height", copy=False)
+    packlink_pro_width = fields.Float(string="Package width", copy=False)
+    packlink_pro_customs_required = fields.Boolean(
+        string="Customs required", copy=False
+    )
+    packlink_pro_customs_invoice_id = fields.Char(
+        string="Packlink PRO customs invoice ID", copy=False, readonly=True
+    )
 
     def packlink_pro_get_label(self):
         self.ensure_one()
-        if self.delivery_type != "packlink_pro":
-            return
-        return self.carrier_id.packlink_pro_get_label(self)
-
+        if self.delivery_type == "packlink_pro":
+            self.carrier_id.packlink_pro_get_label(self)
 
     def packlink_pro_get_customs(self):
         self.ensure_one()
-        if self.delivery_type != "packlink_pro":
-            return
-        return self.carrier_id.packlink_pro_get_customs(self)
+        if self.delivery_type == "packlink_pro":
+            self.carrier_id.packlink_pro_get_customs(self)

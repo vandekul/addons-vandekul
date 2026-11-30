@@ -1,32 +1,62 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2024 Susanna Fort (https://github.com/vandekul)
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
     <record id="view_picking_withcarrier_out_form" model="ir.ui.view">
         <field name="model">stock.picking</field>
-        <!-- ES CAMBIA L'HERÈNCIA: Ara s'hereta directament la vista d'albarans estàndard d'Odoo -->
-        <field name="inherit_id" ref="stock.view_picking_form" />
+        <!-- print_return_label and carrier_data are added by stock_delivery -->
+        <field
+            name="inherit_id"
+            ref="stock_delivery.view_picking_withcarrier_out_form"
+        />
         <field name="arch" type="xml">
-            
-            <!-- Busquem el botó per imprimir etiqueta de devolució, que segueix existint a la vista estàndard -->
-            <xpath expr="//button[@name='print_return_label']" position='after'>
+            <xpath expr="//button[@name='print_return_label']" position="after">
                 <button
                     name="packlink_pro_get_label"
-                    string="Print PacklinkPRO Label"
+                    string="Packlink PRO Label"
                     type="object"
                     invisible="not carrier_tracking_ref or delivery_type != 'packlink_pro' or state != 'done'"
                 />
             </xpath>
-
-            <!-- A la vista estàndard de la v18, el grup de dades del transportista es diu 'carrier_data' o penja de la pestanya d'informació addicional -->
             <xpath expr="//group[@name='carrier_data']" position="inside">
-                <field name="packlink_pro_service_selected_id" string="Service Selected ID"/>
-                <field name="packlink_pro_service_selected" string="Service Selected"/>
-                <field name="packlink_pro_length" readonly="1"/>
-                <field name="packlink_pro_height" readonly="1"/>
-                <field name="packlink_pro_width" readonly="1"/>
-                <field name="packlink_pro_customs_required"/>
+                <field
+                    name="packlink_pro_reference"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
+                    name="packlink_pro_service_selected_id"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
+                    name="packlink_pro_service_selected"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
+                    name="packlink_pro_length"
+                    readonly="1"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
+                    name="packlink_pro_height"
+                    readonly="1"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
+                    name="packlink_pro_width"
+                    readonly="1"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
+                    name="packlink_pro_customs_required"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
+                    name="packlink_pro_customs_invoice_id"
+                    invisible="not packlink_pro_customs_invoice_id"
+                />
                 <button
                     name="packlink_pro_get_customs"
-                    string="Print PacklinkPRO Customs"
+                    string="Packlink PRO Customs"
                     type="object"
                     invisible="not packlink_pro_customs_required or delivery_type != 'packlink_pro'"
                 />
@@ -34,4 +64,3 @@
         </field>
     </record>
 </odoo>
-

@@ -1,6 +1,6 @@
-========================
-Delivery Correos Express
-========================
+=====================
+Delivery Packlink PRO
+=====================
 
 .. 
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -17,104 +17,125 @@ Delivery Correos Express
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fdelivery--carrier-lightgray.png?logo=github
-    :target: https://github.com/OCA/delivery-carrier/tree/16.0/delivery_correos_express
+    :target: https://github.com/OCA/delivery-carrier/tree/18.0/delivery_packlink
     :alt: OCA/delivery-carrier
 .. |badge4| image:: https://img.shields.io/badge/weblate-Translate%20me-F47D42.png
-    :target: https://translation.odoo-community.org/projects/delivery-carrier-16-0/delivery-carrier-16-0-delivery_correos_express
+    :target: https://translation.odoo-community.org/projects/delivery-carrier-18-0/delivery-carrier-18-0-delivery_packlink
     :alt: Translate me on Weblate
 .. |badge5| image:: https://img.shields.io/badge/runboat-Try%20me-875A7B.png
-    :target: https://runboat.odoo-community.org/builds?repo=OCA/delivery-carrier&target_branch=16.0
+    :target: https://runboat.odoo-community.org/builds?repo=OCA/delivery-carrier&target_branch=18.0
     :alt: Try me on Runboat
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-Este módulo integra la API de Correos Express con Odoo.
+This module integrates the `Packlink PRO <https://pro.packlink.es>`__
+API with Odoo as a delivery carrier:
+
+- Rate shipments with the cheapest Packlink PRO service for the
+  destination.
+- Create the shipment in Packlink PRO when the delivery order is
+  validated, either as a draft (to be reviewed and paid in Packlink PRO)
+  or as an order.
+- Create the customs invoice automatically for destinations outside a
+  customs union (for example, Spain to the United States or the United
+  Kingdom).
+- Download the shipping label and the customs invoice as attachments of
+  the delivery order.
+- Open the carrier tracking page with the tracking number.
 
 **Table of contents**
 
 .. contents::
    :local:
 
-Installation
-============
-
-Depende de los módulos de OCA/delivery-carrier `delivery_package_number` y `delivery_state`.
-
-La API de Correos Express no provee métodos de cálculo de precio, de modo que para poder
-calcular los costes de envío sería recomendable instalar el módulo
-`delivery_price_method`.
-
 Configuration
 =============
 
-Para configurar el transportista:
+1. Generate an API key in Packlink PRO (*Settings > Packlink PRO API
+   key*).
+2. Go to *Inventory > Configuration > Delivery > Shipping Methods* and
+   create a new one with *Packlink PRO* as provider.
+3. In the *Packlink PRO Configuration* tab:
 
-#. Vaya a *Inventario > Configuración > Entrega > Método de envío* y cree uno
-   nuevo.
-#. Escoja *Correos Express* Como proveedor.
-#. Configure los datos de servicio que tiene contratados y el tipo de etiqueta a usar
+   - Fill in the API key.
+   - Set *Create as draft* to create drafts instead of paid orders.
+   - Optionally set the *Sender contact*: its name is sent as the sender
+     (Packlink PRO requires a person name and surname). When empty, the
+     company is used.
+   - Optionally set the *Shipment content*. When empty, the names of the
+     shipped products are used.
+   - Adjust the package dimensions and the volumetric coefficient.
+   - In *Customs*, set the reason for export, the sender and receiver
+     types, the EORI number and a default HS code for the products
+     without one.
+
+4. Set the *HS Code* and *Country of Origin* of the products, used in
+   the customs invoice.
+5. Use the *Production* environment: the API keys of Packlink PRO
+   production accounts are not valid in the Packlink sandbox.
 
 Usage
 =====
 
-Estas son las distintas operaciones posibles con este módulo:
+Rating
+------
 
-Grabar servicios
-~~~~~~~~~~~~~~~~
+On a sale order with a Packlink PRO shipping method, the cheapest
+service for the destination that matches the drop-off and parcel shop
+options is selected and its price is used.
 
-  #. Al confirmar el albarán, el servicio se grabará en Correos Express.
-  #. Con la respuesta, se registrará en el chatter la referencia de envío y
-     las etiquetas correspondientes.
-  #. Para gestionar los bultos del envío, se puede utilizar el campo de número
-     de bultos que añade `delivery_package_number` (ver el README para mayor
-     información) o bien el flujo nativo de Odoo con paquetes de envío. El
-     módulo mandará a la API de Correos Express el número correspondiente y podremos
-     descargar las etiquetas con su correspondiente numeración.
+Package
+-------
 
-Cancelar servicios
-~~~~~~~~~~~~~~~~~~
+The package is built from the sale order lines:
 
-  #. Correos Express no dispone de un servicio para cancelar los envíos.
-  #. Si se ha de corregir algún dato, hay que grabar un nuevo envío con una nueva etiqueta.
-     Esto no hace que dicho envío se facture, solamente sucede si el paquete es recogido y entra en reparto
+- If any product is a kit (a product with a *Kit* bill of materials,
+  which requires the *Manufacturing* app), the kit box dimensions are
+  used.
+- If any product has a height, the products are stacked in a box with
+  the kit length and width, adding the accessories box height once for
+  the products without height.
+- Otherwise the envelope dimensions are used.
 
-Obtener etiquetas
-~~~~~~~~~~~~~~~~~
+The weight is the highest of the products weight and the volumetric
+weight.
 
-  #. Si por error hubiésemos eliminado el adjunto de las etiquetas que obtuvimos
-     en la grabación del servicio, podemos obtenerlas de nuevo pulsando en el
-     botón "Etiqueta Correos Express" que tenemos en la parte superior de la vista
-     formulario del albarán.
+Kits are shipped and declared at customs as the kit product, never as
+its components.
 
-Seguimiento de envíos
-~~~~~~~~~~~~~~~~~~~~~
+Shipping
+--------
 
-  #. El módulo está integrado con `delivery_state` para poder recabar la
-     información de seguimiento de nuestros envíos directamente desde la API de
-     Correos Express.
-  #. Para ello, vaya al albarán con un envío Correos Express ya grabado y en la pestaña de
-     *Información adicional* verá el botón *Actualizar seguimiento* para pedir
-     a la API que actualice el estado de este envío en Odoo.
+When the delivery order is validated, the shipment is created in
+Packlink PRO and its reference is stored as tracking reference. When
+customs are needed, a customs invoice is created first with one line per
+shipped product and linked to the shipment.
 
-Manifiesto
-~~~~~~~~~~
+Documents
+---------
 
-  #. Correos Express no dispone de un servicio para sacar el manifiesto
-     Por lo tanto se tiene que sacar desde su interfaz web
+- *Packlink PRO Label* downloads the shipping label of the shipment.
+- *Packlink PRO Customs* downloads the customs invoice.
 
-Depuración de errores
-~~~~~~~~~~~~~~~~~~~~~
+Both documents are only available once the shipment is paid in Packlink
+PRO, and labels of old shipments are deleted by the carrier after some
+time.
 
-  #. Se puede activar Odoo con `--log-level=debug` para registrar las
-     peticiones y las respuestas en el log.
+Tracking
+--------
+
+The *Tracking* button opens the carrier tracking page with the tracking
+number for FedEx, UPS, DHL, TNT, GLS, SEUR and Correos, and the carrier
+generic tracking page otherwise.
 
 Known issues / Roadmap
 ======================
 
-* La API no facilita métodos para cotizar el coste real de los envíos, por lo
-  que siempre se cotizan a 0. Si la cotización de envíos es necesaria,
-  puede instalarse el módulo OCA `delivery_price_method` o bien personalizar
-  el método de cotización para este tipo de transportista.
+- Shipments cannot be cancelled from Odoo: they must be cancelled in
+  Packlink PRO.
+- The package is built from the whole sale order, so partial deliveries
+  (backorders) send the full order.
+- Only one package per shipment is supported.
 
 Bug Tracker
 ===========
@@ -122,7 +143,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/OCA/delivery-carrier/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/delivery-carrier/issues/new?body=module:%20delivery_correos_express%0Aversion:%2016.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/OCA/delivery-carrier/issues/new?body=module:%20delivery_packlink%0Aversion:%2018.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -130,19 +151,17 @@ Credits
 =======
 
 Authors
-~~~~~~~
+-------
 
-* Studio73
+* Susanna Fort
 
 Contributors
-~~~~~~~~~~~~
+------------
 
-* `Studio73 <https://www.studio73.es>`_:
-
-  * Ethan Hildick
+- Susanna Fort (https://github.com/vandekul)
 
 Maintainers
-~~~~~~~~~~~
+-----------
 
 This module is maintained by the OCA.
 
@@ -154,6 +173,14 @@ OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
 
-This module is part of the `OCA/delivery-carrier <https://github.com/OCA/delivery-carrier/tree/16.0/delivery_correos_express>`_ project on GitHub.
+.. |maintainer-vandekul| image:: https://github.com/vandekul.png?size=40px
+    :target: https://github.com/vandekul
+    :alt: vandekul
+
+Current `maintainer <https://odoo-community.org/page/maintainer-role>`__:
+
+|maintainer-vandekul| 
+
+This module is part of the `OCA/delivery-carrier <https://github.com/OCA/delivery-carrier/tree/18.0/delivery_packlink>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.

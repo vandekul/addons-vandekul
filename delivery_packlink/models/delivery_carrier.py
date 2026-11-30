@@ -1,296 +1,552 @@
-# Copyright 2021 Studio73 - Ethan Hildick <ethan@studio73.es>
+# Copyright 2024 Susanna Fort (https://github.com/vandekul)
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import base64
 import logging
-_logger = logging.getLogger(__name__)
 
 from odoo import _, fields, models
+from odoo.exceptions import UserError
 
-from .packlink_pro_request import (
-    PACKLINK_PRO_LABEL_TYPE,
-    PACKLINK_PRO_SHIPMENT_TYPE,
-    PacklinkProRequest,
-)
+from .packlink_pro_request import PacklinkProRequest
+
+_logger = logging.getLogger(__name__)
+
+# Packlink only returns the carrier's generic tracking page: build a direct link
+# with the tracking number for the most common carriers.
+PACKLINK_TRACKING_URLS = {
+    "fedex": "https://www.fedex.com/fedextrack/?trknbr={}",
+    "ups": "https://www.ups.com/track?tracknum={}",
+    "dhl": "https://www.dhl.com/es-es/home/tracking/tracking-express.html"
+    "?tracking-id={}",
+    "tnt": "https://www.tnt.com/express/es_es/site/shipping-tools/tracking.html"
+    "?searchType=con&cons={}",
+    "gls": "https://gls-group.com/ES/es/seguimiento-envio/?match={}",
+    "seur": "https://www.seur.com/livetracking/?segOnlineIdentificador={}",
+    "correos": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle"
+    "?tracking-number={}",
+}
 
 
 class DeliveryCarrier(models.Model):
     _inherit = "delivery.carrier"
 
-    draft = fields.Boolean("Crear Borrador ", default=True)
-    default_shipment_type = fields.Selection(selection=PACKLINK_PRO_SHIPMENT_TYPE)
-    package_kit_length = fields.Float("Package KIT Length", default=30.0)
-    package_kit_height = fields.Float("Package KIT Height", default=27.0)
-    package_kit_width = fields.Float("Package KIT Width", default=14.0)
-
-    envelope_length = fields.Float("Envelope Length", default=27.0)
-    envelope_height = fields.Float("Envelope Height", default=24.0)
-    envelope_width = fields.Float("Envelope Width", default=3.0)
-
-    package_coeficient = fields.Float("Coeficient", default=5000)
-
-    dropoff = fields.Boolean("Punt d'entrega (dropoff) ", default = False)
-    delivery_to_parcelshop = fields.Boolean("Punt de recollida (parcelshop)", default = False)
-
-
     delivery_type = fields.Selection(
         selection_add=[("packlink_pro", "Packlink PRO")],
         ondelete={"packlink_pro": "set default"},
     )
-    packlink_pro_api = fields.Char()
-    packlink_pro_label_type = fields.Selection(
-        string="Packlink PRO Label type", selection=PACKLINK_PRO_LABEL_TYPE
+    packlink_pro_api = fields.Char(string="Packlink PRO API key")
+    packlink_pro_draft = fields.Boolean(
+        string="Create as draft",
+        default=True,
+        help="Create the shipment as a draft in Packlink PRO, so it can be "
+        "reviewed and paid there. Otherwise an order is created directly.",
+    )
+    packlink_pro_sender_id = fields.Many2one(
+        comodel_name="res.partner",
+        string="Sender contact",
+        help="Contact whose name is sent as the shipment sender. When empty, the "
+        "company is used. The address is taken from this contact if it has one, "
+        "otherwise from the company.",
+    )
+    packlink_pro_content = fields.Char(
+        string="Shipment content",
+        help="Description of the shipment content. When empty, the names of the "
+        "shipped products are used.",
+    )
+    packlink_pro_dropoff = fields.Boolean(
+        string="Drop-off at origin",
+        help="Only use services where the parcel is dropped off at a point.",
+    )
+    packlink_pro_delivery_to_parcelshop = fields.Boolean(
+        string="Delivery to parcel shop",
+        help="Only use services that deliver to a parcel shop.",
+    )
+    # Package dimensions (cm)
+    packlink_pro_kit_length = fields.Float(string="Kit box length", default=30.0)
+    packlink_pro_kit_height = fields.Float(string="Kit box height", default=27.0)
+    packlink_pro_kit_width = fields.Float(string="Kit box width", default=14.0)
+    packlink_pro_envelope_length = fields.Float(string="Envelope length", default=27.0)
+    packlink_pro_envelope_height = fields.Float(string="Envelope height", default=24.0)
+    packlink_pro_envelope_width = fields.Float(string="Envelope width", default=3.0)
+    packlink_pro_accessories_height = fields.Float(
+        string="Accessories box height",
+        default=5.0,
+        help="Height added to stacked packages for the products without height.",
+    )
+    packlink_pro_volumetric_coefficient = fields.Float(
+        string="Volumetric coefficient",
+        default=5000,
+        help="Volumetric weight = length x height x width / coefficient.",
+    )
+    # Customs (shipments outside a customs union, e.g. ES -> US)
+    packlink_pro_customs_reason = fields.Selection(
+        selection=[
+            ("purchase_or_sale", "Purchase or sale"),
+            ("personal_belongings", "Personal belongings"),
+            ("sample", "Sample"),
+            ("documents", "Documents"),
+            ("return", "Return"),
+        ],
+        string="Reason for export",
+        default="purchase_or_sale",
+    )
+    packlink_pro_customs_sender_type = fields.Selection(
+        selection=[("company", "Company"), ("private_person", "Private person")],
+        string="Customs sender type",
+        default="company",
+    )
+    packlink_pro_customs_receiver_type = fields.Selection(
+        selection=[("private_person", "Private person"), ("company", "Company")],
+        string="Default customs receiver type",
+        default="private_person",
+        help="Receivers that are companies are always declared as companies.",
+    )
+    packlink_pro_customs_eori = fields.Char(
+        string="EORI number",
+        help="When empty, the company VAT number is used.",
+    )
+    packlink_pro_customs_tariff = fields.Char(
+        string="Default HS code",
+        help="Used for the products without HS code.",
     )
 
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _packlink_split_name(full_name):
+        """Packlink requires name and surname: a one-word name is used for both."""
+        full_name = (full_name or "").strip()
+        parts = full_name.split(None, 1)
+        if len(parts) == 2:
+            return parts[0], parts[1]
+        return full_name, full_name
+
+    @staticmethod
+    def _packlink_is_kit(product):
+        """`is_kits` is defined by mrp: without mrp no product is a kit."""
+        return "is_kits" in product._fields and product.is_kits
+
+    def _packlink_get_order(self, picking):
+        return picking.sale_id or self.env["sale.order"].search(
+            [("name", "=", picking.origin)], limit=1
+        )
+
+    def _packlink_shipping_lines(self, order):
+        """Physical order lines to ship.
+
+        The package is built from the sale order lines and not from the stock
+        moves, so a kit is shipped (and declared at customs) as the kit product
+        and never as its components.
+        """
+        return order.order_line.filtered(
+            lambda line: not line.is_delivery
+            and not line.display_type
+            and line.product_id.type == "consu"
+            and line.product_uom_qty > 0
+        )
+
+    def _packlink_sender(self):
+        """Return (contact, address partner) used as the shipment sender."""
+        company_partner = self.env.company.partner_id
+        contact = self.packlink_pro_sender_id or company_partner
+        address = contact if contact.street else company_partner
+        return contact, address
+
+    def _packlink_content(self, order):
+        if self.packlink_pro_content:
+            return self.packlink_pro_content
+        names = self._packlink_shipping_lines(order).mapped("product_id.name")
+        return ", ".join(names)[:255] or order.name
+
+    # ------------------------------------------------------------------
+    # Package
+    # ------------------------------------------------------------------
+
     def _get_order_type(self, order):
-        type = "envelope"
-        for product in order.order_line:
-            if product.product_id.is_kits:
+        """Package type of the order: kit, stacked or envelope."""
+        order_type = "envelope"
+        for line in self._packlink_shipping_lines(order):
+            if self._packlink_is_kit(line.product_id):
                 return "kit"
-            elif product.product_id.product_height:
-                type = "stacked"
-        return type
+            if line.product_id.product_height:
+                order_type = "stacked"
+        return order_type
 
     def _prepare_order_package(self, order):
-        # type: kit, stacked, envelope
-        length = 0.0
-        height = 0.0
-        width = 0.0
-        weight = 0.0
-        type = self._get_order_type(order)
-        _logger.info("TYPE: %s\n", type)
-        if type == "kit":
-            length = self.package_kit_length
-            height = self.package_kit_height
-            width = self.package_kit_width
-            weight = (length * height * width) / self.package_coeficient
-        elif type == "stacked":
-            is_accessories = False
-            for product in order.order_line:
-                if product.product_id.product_height and product.product_id.type == 'consu':
-                    length = self.package_kit_length
-                    width = self.package_kit_width
-                    height += product.product_id.product_height
-                    weight += product.product_id.weight
-                elif not product.product_id.product_height and product.product_id.type == 'consu':
-                    # Afegim la caixa d'accessoris
-                    if not is_accessories:
-                        height += 5.0
-                        weight += product.product_id.weight
-                        is_accessories = True
-                    # Ja tenim caixa d'accessoris només sumem el pes
-                    else:
-                        weight += product.product_id.weight
-
-            weight = max(weight, (length * height * width) / self.package_coeficient)
-        elif type == "envelope":
-            for product in order.order_line:
-                weight += product.product_id.weight
-            length = self.envelope_length
-            height = self.envelope_height
-            width = self.envelope_width
-            weight = max(weight, (length * height * width) / self.package_coeficient)
+        """Return (length, height, width, weight) of the order package."""
+        lines = self._packlink_shipping_lines(order)
+        order_type = self._get_order_type(order)
+        length = height = width = weight = 0.0
+        if order_type == "kit":
+            length = self.packlink_pro_kit_length
+            height = self.packlink_pro_kit_height
+            width = self.packlink_pro_kit_width
+        elif order_type == "stacked":
+            length = self.packlink_pro_kit_length
+            width = self.packlink_pro_kit_width
+            accessories = False
+            for line in lines:
+                product = line.product_id
+                weight += product.weight * line.product_uom_qty
+                if product.product_height:
+                    height += product.product_height * line.product_uom_qty
+                elif not accessories:
+                    height += self.packlink_pro_accessories_height
+                    accessories = True
+        else:
+            length = self.packlink_pro_envelope_length
+            height = self.packlink_pro_envelope_height
+            width = self.packlink_pro_envelope_width
+            weight = sum(
+                line.product_id.weight * line.product_uom_qty for line in lines
+            )
+        coefficient = self.packlink_pro_volumetric_coefficient or 5000
+        weight = max(weight, (length * height * width) / coefficient)
+        _logger.debug(
+            "Packlink PRO %s package %sx%sx%s %s kg",
+            order_type,
+            length,
+            height,
+            width,
+            weight,
+        )
         return (length, height, width, weight)
 
+    # ------------------------------------------------------------------
+    # Requests values
+    # ------------------------------------------------------------------
 
     def _prepare_packlink_pro_order(self, order):
         length, height, width, weight = self._prepare_order_package(order)
-        _logger.info("Package (length x height x width) %f x %f x %f - Weight %f\n", length, height, width, weight)
-        vals ={
-            'from':
-                {
-                    'country': self.env.company.country_id.code,
-                    'zip': self.env.company.zip
-                },
-            'packages': [
-                 {
-                     'length': length,
-                     'height': height,
-                     'width': width,
-                     'weight': weight
-                 }
+        company = self.env.company
+        return {
+            "from": {"country": company.country_id.code, "zip": company.zip},
+            "packages": [
+                {"length": length, "height": height, "width": width, "weight": weight}
             ],
-            'to':
-                {
-                    'country': order.partner_shipping_id.country_id.code,
-                    'zip': order.partner_shipping_id.zip
-                }
+            "to": {
+                "country": order.partner_shipping_id.country_id.code,
+                "zip": order.partner_shipping_id.zip,
+            },
         }
-        return vals
-
-    def _prepare_vals_shipments(self, order, picking, weight,customs):
-        vals = { 'shipments':[] }
-        vals['shipments'].append(self._prepare_vals_create_draft(order, picking, weight))
-        if picking.packlink_pro_customs_required:
-            vals['shipments'].append({'customs': customs })
-        return vals
 
     def _prepare_vals_create_draft(self, order, picking, weight):
-        vals = {
-            'from':
+        company = self.env.company
+        contact, address = self._packlink_sender()
+        sender_name, sender_surname = self._packlink_split_name(contact.name)
+        partner = picking.partner_id
+        name, surname = self._packlink_split_name(partner.name)
+        return {
+            "from": {
+                "name": sender_name,
+                "surname": sender_surname,
+                "company": company.name,
+                "phone": contact.phone or address.phone or company.phone,
+                "email": contact.email or address.email or company.email,
+                "street1": address.street,
+                "city": address.city,
+                "zip_code": address.zip,
+                "country": address.country_id.code,
+                "state": address.state_id.code,
+            },
+            "content": self._packlink_content(order),
+            "contentvalue": order.amount_untaxed,
+            "service_id": order.packlink_pro_service_selected_id,
+            "source": order.name,
+            "packages": [
                 {
-                    'name': "Susanna",
-                    'surname': "Fort Mancha",
-                    'company': self.env.company.name,
-                    'phone': self.env.company.phone,
-                    'email': self.env.company.email,
-                    'street1': self.env.company.street,
-                    'city': self.env.company.city,
-                    'zip_code': self.env.company.zip,
-                    'country': self.env.company.country_id.code,
-                    'state': self.env.company.state_id.code,
-                },
-            'content': "Zynthian KIT v5.1",
-            'contentvalue': order['amount_untaxed'],
-            'service_id': order.packlink_pro_service_selected_id,
-            'source': order.name,
-            'packages': [
-                {'height': picking.packlink_pro_height,
-                 'length': picking.packlink_pro_length,
-                 'width': picking.packlink_pro_width,
-                 'weight': weight
-                 }],
-            'to':
-                {
-                    'name': picking.partner_id.name.split(" ", 1)[0] or picking.partner_id.name,
-                    'surname': picking.partner_id.name.split(" ", 1)[1] or picking.partner_id.name,
-                    'phone': picking.partner_id.phone,
-                    'email': picking.partner_id.email,
-                    'street1': picking.partner_id.street,
-                    'city': picking.partner_id.city,
-                    'zip_code': picking.partner_id.zip,
-                    'state': picking.partner_id.state_id.code,
-                    'country': picking.partner_id.country_id.code
+                    "height": picking.packlink_pro_height,
+                    "length": picking.packlink_pro_length,
+                    "width": picking.packlink_pro_width,
+                    "weight": weight,
                 }
+            ],
+            "to": {
+                "name": name,
+                "surname": surname,
+                "phone": partner.phone or partner.mobile,
+                "email": partner.email,
+                "street1": partner.street,
+                "city": partner.city,
+                "zip_code": partner.zip,
+                "state": partner.state_id.code,
+                "country": partner.country_id.code,
+            },
         }
 
-        return vals
+    # ------------------------------------------------------------------
+    # Customs
+    # ------------------------------------------------------------------
 
-    def _prepare_customs_vals(self, value, weight, shipment_type, personal_id):
-        # shipment_type: commercial_sale, gift, document, return
-        vals = {
-                'sender_type': 'private',
-                'shipment_type': shipment_type,
-                'sender_personalid': personal_id, #only fi shipment_type = commercial_sale
-                'items':[{
-                    'description_english': 'Zynthian KIT v5.1',
-                    'quantity': 1,
-                    'weight': (weight - 0.02),
-                    'value': value,
-                    'country_of_origin': 'ES',
-                }],
+    def _packlink_needs_customs(self, request, picking):
+        """Customs are needed when the service requires them or when origin and
+        destination share no customs union."""
+        partner = picking.partner_id
+        company = self.env.company
+        if not partner.country_id or partner.country_id == company.country_id:
+            return False
+        if picking.packlink_pro_customs_required:
+            return True
+        return request.is_international(
+            company.country_id.code, company.zip, partner.country_id.code, partner.zip
+        )
+
+    def _packlink_customs_items(self, order, weight):
+        """One inventory line per shipped order line (a kit is a single line)."""
+        items = []
+        for line in self._packlink_shipping_lines(order):
+            product = line.product_id
+            items.append(
+                {
+                    "tariff_number": product.hs_code
+                    or self.packlink_pro_customs_tariff
+                    or "",
+                    "description": (product.name or line.name or "")[:255],
+                    "country_of_origin": product.country_of_origin.code
+                    or self.env.company.country_id.code,
+                    "item_value": {
+                        "currency": order.currency_id.name,
+                        "value": round(line.price_reduce_taxexcl, 2),
+                    },
+                    "item_weight": product.weight or 0.0,
+                    "quantity": int(line.product_uom_qty),
+                }
+            )
+        # Share the package weight among the items without weight
+        known = sum(i["item_weight"] * i["quantity"] for i in items)
+        no_weight = [i for i in items if not i["item_weight"]]
+        units = sum(i["quantity"] for i in no_weight)
+        if units:
+            each = max((weight - known) / units, 0.01)
+            for item in no_weight:
+                item["item_weight"] = round(each, 2)
+        return items
+
+    def _prepare_customs_invoice_vals(self, order, picking, weight):
+        company = self.env.company
+        contact, address = self._packlink_sender()
+        partner = picking.partner_id
+        is_company_sender = self.packlink_pro_customs_sender_type == "company"
+        receiver_type = (
+            "company"
+            if partner.commercial_partner_id.is_company
+            else self.packlink_pro_customs_receiver_type
+        )
+        items = self._packlink_customs_items(order, weight)
+        if not items:
+            raise UserError(
+                _("Order %s has no physical product to declare at customs.")
+                % order.name
+            )
+        invoices = order.invoice_ids.filtered(
+            lambda inv: inv.state == "posted" and inv.move_type == "out_invoice"
+        )
+        vat = company.vat or ""
+        return {
+            "invoice_number": invoices[:1].name or order.name,
+            "sender": {
+                "user_type": self.packlink_pro_customs_sender_type,
+                "full_name": contact.name,
+                "tax_id": "" if is_company_sender else vat,
+                "company_name": company.name if is_company_sender else "",
+                "vat_number": vat if is_company_sender else "",
+                "eori_number": (self.packlink_pro_customs_eori or vat)
+                if is_company_sender
+                else "",
+                "address": " ".join(filter(None, [address.street, address.street2])),
+                "postal_code": address.zip,
+                "city": address.city,
+                "country": address.country_id.code,
+                "phone_number": contact.phone or address.phone or company.phone,
+            },
+            "receiver": {
+                "user_type": receiver_type,
+                "full_name": partner.name,
+                "tax_id": (partner.vat or "")
+                if receiver_type == "private_person"
+                else "",
+                "company_name": (partner.commercial_company_name or partner.name)
+                if receiver_type == "company"
+                else "",
+                "vat_number": (partner.vat or "") if receiver_type == "company" else "",
+                "eori_number": "",
+                "address": " ".join(filter(None, [partner.street, partner.street2])),
+                "postal_code": partner.zip,
+                "city": partner.city,
+                "country": partner.country_id.code,
+                "phone_number": partner.phone or partner.mobile or "",
+            },
+            "inventory_of_contents": items,
+            "reason_for_export": self.packlink_pro_customs_reason or "purchase_or_sale",
+            "shipment_details": {
+                "parcels_size": 1,
+                "parcels_weight": round(weight, 2),
+                # Transport cost ("Shipping cost" in the PDF), not the goods value
+                "cost": {
+                    "currency": order.currency_id.name,
+                    "value": round(
+                        sum(
+                            order.order_line.filtered("is_delivery").mapped(
+                                "price_subtotal"
+                            )
+                        ),
+                        2,
+                    ),
+                },
+            },
+            "signature": {"full_name": contact.name, "city": address.city},
         }
-        return vals
 
-    def packlink_pro_get_tracking_link(self, picking):
-        packlink_pro_request = PacklinkProRequest(self)
-        details = packlink_pro_request.get_shipment_details(picking.packlink_pro_reference)
-        return details['tracking_url']
-
-    def packlink_pro_get_label(self, pickings):
-        for picking in pickings:
-            response = PacklinkProRequest(self).get_label(picking.carrier_tracking_ref)
-            if response:
-                self.env["ir.attachment"].create(
-                    {
-                        "name":  "label-%s.%s" % (picking.group_id.name, 'pdf'),
-                        "type": "binary",
-                        "res_model": picking._name,
-                        "res_id": picking.id,
-                        "datas": base64.b64encode(response.content),
-                    }
-                )
-        return response
-
-    def packlink_pro_get_customs(self, pickings):
-        response = []
-        for picking in pickings:
-            details = PacklinkProRequest(self).get_shipment_details(picking.carrier_tracking_ref)
-            #_logger.info("CUSTOMS %s\n", details)
-            response = PacklinkProRequest(self).get_customs(details['customs']['customs_invoice_id'])
-            if response:
-                self.env["ir.attachment"].create(
-                    {
-                        "name":  "customs-%s.%s" % (picking.group_id.name, 'pdf'),
-                        "type": "binary",
-                        "res_model": picking._name,
-                        "res_id": picking.id,
-                        "datas": base64.b64encode(response.content),
-                    }
-                )
-        return response
+    # ------------------------------------------------------------------
+    # delivery.carrier API
+    # ------------------------------------------------------------------
 
     def packlink_pro_rate_shipment(self, order):
         price = 0.0
-        packlink_pro_request = PacklinkProRequest(self)
-        vals = self._prepare_packlink_pro_order(order)
-        res = packlink_pro_request.get_services(vals)
-        for r in res:
+        request = PacklinkProRequest(self)
+        services = request.get_services(self._prepare_packlink_pro_order(order))
+        for service in services:
             try:
-                if (self.dropoff == r['dropoff']  and
-                     self.delivery_to_parcelshop == r['delivery_to_parcelshop'] and
-                     (r['price']['base_price'] < price or price == 0.0)):
-                    price = r['price']['base_price']
-                    order.packlink_pro_service_selected = r['carrier_name']
-                    order.packlink_pro_service_selected_id = r['id']
-                    order.packlink_pro_customs_required = r['customs_required']
-                    #_logger.info("%s - %s (%s) %s %i\n",r['id'],r['carrier_name'], r['price']['base_price'], order.packlink_pro_service_selected,order.packlink_pro_service_selected_id)
-                    _logger.info("%s\n",r)
-            except:
-                pass
-        if price == 0.0:
-            return {'success': False,
-                    'price': 0.0,
-                    'error_message': _('Error: Doesn t find rate shipment for this destination, contact with sales@zynthian.org'),
-                    'warning_message': False}
-        else:
+                base_price = service["price"]["base_price"]
+                if (
+                    self.packlink_pro_dropoff == service["dropoff"]
+                    and self.packlink_pro_delivery_to_parcelshop
+                    == service["delivery_to_parcelshop"]
+                    and (base_price < price or price == 0.0)
+                ):
+                    price = base_price
+                    order.packlink_pro_service_selected = service["carrier_name"]
+                    order.packlink_pro_service_selected_id = service["id"]
+                    order.packlink_pro_customs_required = service["customs_required"]
+            except (KeyError, TypeError):
+                _logger.debug("Packlink PRO: skipping service %s", service)
+        if not price:
             return {
-                "success": True,
-                "price": price,
-                "error_message": False,
+                "success": False,
+                "price": 0.0,
+                "error_message": _(
+                    "No Packlink PRO service is available for this destination."
+                ),
                 "warning_message": False,
             }
+        return {
+            "success": True,
+            "price": price,
+            "error_message": False,
+            "warning_message": False,
+        }
 
     def packlink_pro_send_shipping(self, pickings):
-        customs = []
         res = []
-        result = []
-        packlink_pro_request = PacklinkProRequest(self)
-        for p in pickings:
-            if p.picking_type_code == "outgoing":
-                # Es busca el SO enlloc de validar el que realment s'envia per facilitat incongruència amb el que ha pagat el client
-                order = self.env['sale.order'].search([('name', '=', p.origin)])
-                p.packlink_pro_customs_required = order.packlink_pro_customs_required
-                p.packlink_pro_length, p.packlink_pro_height, p.packlink_pro_width, weight = self._prepare_order_package(order)
-                p.packlink_pro_service_selected = order.packlink_pro_service_selected
-                p.packlink_pro_service_selected_id = order.packlink_pro_service_selected_id
-                _logger.info("Web Package (length x height x width) %f x %f x %f - Weight %f\n", p.packlink_pro_length, p.packlink_pro_height, p.packlink_pro_width,
-                             weight)
-                vals = self._prepare_vals_create_draft(order, p, weight)
-
-                if self.draft:
-                    result = packlink_pro_request.post_create_draft(vals)
-                    p.packlink_pro_reference = result['reference']
-                    details = packlink_pro_request.get_shipment_details(p.packlink_pro_reference)
-                    price = details['price']['base_price']
-
-                else:
-                    if p.packlink_pro_customs_required:
-                        customs = self._prepare_customs_vals(order['amount_untaxed'], weight, self.default_shipment_type, self.env.company.vat)
-                    shipments = self._prepare_vals_shipments(order, p, weight, customs)
-                    _logger.info("Shippments: %s\n", shipments)
-                    result = packlink_pro_request.post_create_order(shipments)
-                    p.packlink_pro_reference = result['shipments'][0]['shipment_reference']
-                    price = result['shipments'][0]['total_price']
-
-
-                if price is None:
-                    price = 0.0
-
-                res.append(
+        request = PacklinkProRequest(self)
+        for picking in pickings.filtered(lambda p: p.picking_type_code == "outgoing"):
+            # The package is built from the sale order (see _packlink_shipping_lines)
+            order = self._packlink_get_order(picking)
+            length, height, width, weight = self._prepare_order_package(order)
+            picking.write(
+                {
+                    "packlink_pro_length": length,
+                    "packlink_pro_height": height,
+                    "packlink_pro_width": width,
+                    "packlink_pro_customs_required": (
+                        order.packlink_pro_customs_required
+                    ),
+                    "packlink_pro_service_selected": (
+                        order.packlink_pro_service_selected
+                    ),
+                    "packlink_pro_service_selected_id": (
+                        order.packlink_pro_service_selected_id
+                    ),
+                }
+            )
+            vals = self._prepare_vals_create_draft(order, picking, weight)
+            if self._packlink_needs_customs(request, picking):
+                customs_vals = self._prepare_customs_invoice_vals(
+                    order, picking, weight
+                )
+                picking.write(
                     {
-                        "exact_price": price,
-                        "tracking_number": p.packlink_pro_reference,
+                        "packlink_pro_customs_required": True,
+                        "packlink_pro_customs_invoice_id": request.post_customs_invoice(
+                            customs_vals
+                        ),
                     }
                 )
-
+                vals["has_customs"] = True
+                vals["customs"] = {
+                    "customs_invoice_id": picking.packlink_pro_customs_invoice_id
+                }
+            if self.packlink_pro_draft:
+                result = request.post_create_draft(vals)
+                picking.packlink_pro_reference = result["reference"]
+                details = request.get_shipment_details(picking.packlink_pro_reference)
+                price = (details.get("price") or {}).get("base_price")
+            else:
+                result = request.post_create_order({"shipments": [vals]})
+                shipment = result["shipments"][0]
+                picking.packlink_pro_reference = shipment["shipment_reference"]
+                price = shipment.get("total_price")
+            res.append(
+                {
+                    "exact_price": price or 0.0,
+                    "tracking_number": picking.packlink_pro_reference,
+                }
+            )
         return res
+
+    def packlink_pro_get_tracking_link(self, picking):
+        details = PacklinkProRequest(self).get_shipment_details(
+            picking.packlink_pro_reference or picking.carrier_tracking_ref
+        )
+        trackings = details.get("trackings") or []
+        carrier = (details.get("carrier") or "").lower()
+        if trackings:
+            for key, url in PACKLINK_TRACKING_URLS.items():
+                if key in carrier:
+                    return url.format(trackings[0])
+        return details.get("tracking_url")
+
+    def packlink_pro_cancel_shipment(self, pickings):
+        raise UserError(
+            _(
+                "Packlink PRO shipments cannot be cancelled from Odoo. "
+                "Please cancel them in Packlink PRO."
+            )
+        )
+
+    def _packlink_attach_pdf(self, picking, prefix, response):
+        return self.env["ir.attachment"].create(
+            {
+                "name": f"{prefix}-{picking.group_id.name or picking.name}.pdf",
+                "type": "binary",
+                "res_model": picking._name,
+                "res_id": picking.id,
+                "datas": base64.b64encode(response.content),
+            }
+        )
+
+    def packlink_pro_get_label(self, pickings):
+        request = PacklinkProRequest(self)
+        for picking in pickings:
+            response = request.get_label(
+                picking.carrier_tracking_ref or picking.packlink_pro_reference
+            )
+            self._packlink_attach_pdf(picking, "label", response)
+
+    def packlink_pro_get_customs(self, pickings):
+        request = PacklinkProRequest(self)
+        for picking in pickings:
+            invoice_id = picking.packlink_pro_customs_invoice_id
+            reference = picking.carrier_tracking_ref or picking.packlink_pro_reference
+            if not invoice_id and reference:
+                details = request.get_shipment_details(reference)
+                invoice_id = (details.get("customs") or {}).get("customs_invoice_id")
+            if not invoice_id:
+                raise UserError(
+                    _("Shipment %s has no customs invoice in Packlink PRO.")
+                    % picking.name
+                )
+            response = request.get_customs(invoice_id)
+            if response:
+                self._packlink_attach_pdf(picking, "customs", response)

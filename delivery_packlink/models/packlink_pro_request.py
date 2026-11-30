@@ -1,169 +1,150 @@
-# Copyright 2021 Studio73 - Ethan Hildick <ethan@studio73.es>
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)..
+# Copyright 2024 Susanna Fort (https://github.com/vandekul)
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
 import requests
 
-from odoo import _
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
-PACKLINK_PRO_LABEL_TYPE = [("1", "PDF"), ("2", "ZPL")]
-PACKLINK_PRO_SHIPMENT_TYPE = [
-    ('commercial_sale', 'COMMERCIAL SALE'),
-    ('gift', 'GIFT'),
-    ('document', 'DOCUMENT'),
-    ('return', 'RETURN'),
-]
-PACKLINK_PRO_SERVICE = [
-    ("61", "PAQ10"),
-    ("62", "PAQ14"),
-    ("63", "PAQ24"),
-    ("66", "BALEARES"),
-    ("67", "CANARIAS EXPRES"),
-    ("68", "CANARIAS AEREO"),
-    ("69", "CANARIAS MARITIMO"),
-    ("90", "INTERNACIONAL ESTANDAR"),
-    ("91", "INTERNACIONAL EXPRES"),
-    ("92", "PAQ EMPRESA 14"),
-    ("93", "EPAQ24"),
-    ("27", "CAMPAÑA CEX"),
-    ("53", "53 ENTREGA + MANIPULACION LOINEX"),
-    ("54", "54 ENTREGA + RECOGIDA LOINEX"),
-    ("55", "55 ENTREGA + RECOGIDA + MANIPULA LOINEX"),
-    ("73", "CHRONO PORTUGAL OPTICA"),
-    ("76", "PAQUETERIA OPTICAS"),
-    ("77", "OPTICA PREPAGADO"),
-]
-
 
 TEST_PATH = "https://apisandbox.packlink.com"
 PROD_PATH = "https://api.packlink.com"
+TIMEOUT = 60
 
 
-class PacklinkProRequest(object):
+class PacklinkProRequest:
+    """Thin client for the Packlink PRO REST API."""
+
     def __init__(self, carrier):
         self.carrier_id = carrier
-        path = PROD_PATH if self.carrier_id.prod_environment else TEST_PATH
-        self.headers = {'Authorization': self.carrier_id.packlink_pro_api,
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'}
+        self.env = carrier.env
+        path = PROD_PATH if carrier.prod_environment else TEST_PATH
+        self.headers = {
+            "Authorization": carrier.packlink_pro_api or "",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
         self.urls = {
-            "login": path + "/v1/users/api/keys",
             "services": path + "/pro/services",
-            "available_services_details": path + "/v1/services/available/{identifier}/details",
             "create_order": path + "/v1/orders",
             "create_draft": path + "/v1/shipments",
-            "label": path + "/v1/shipments/{id}/labels",
-            "customs": path + "/v1/customs-invoice/{shipment_reference}/download",
-            "shipments": path + "/v1/shipments",
-            "shipment_detail": path + "/v1/shipments/{shipment_reference}",
-            "track_shipment": path + "/v1/shipments/{id}/track",
+            "shipment_detail": path + "/v1/shipments/{reference}",
+            "label": path + "/v1/shipments/{reference}/labels",
+            "customs_unions": path + "/v1/customs-unions/search-by-postal-code",
+            "customs_invoice": path + "/v1/customs-invoices",
+            "customs_invoice_download": path + "/v1/customs-invoices/{id}/download",
         }
 
-        r = requests.get(self.urls['login'], headers=self.headers, auth=None)
-        _logger.info("STATUS %s\n",r.status_code)
-        if r.status_code == '200':
-            self.headers = {'Authorization': r.json()['token'],
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'}
-
-
-    def _send_api_request(self, request_type, url, data=None, skip_auth=False):
-        if data is None:
-            data = {}
-        result = {}
-        _logger.info("URL: %s", url)
+    def _send_api_request(self, request_type, url, data=None):
+        _logger.debug("Packlink PRO %s %s: %s", request_type, url, data)
         try:
             if request_type == "GET":
-                res = requests.get(url=url, auth=None, headers=self.headers, timeout=60)
+                res = requests.get(url=url, headers=self.headers, timeout=TIMEOUT)
             elif request_type == "POST":
-                res = requests.post(url=url, auth=None, headers=self.headers, json=data, timeout=60)
+                res = requests.post(
+                    url=url, headers=self.headers, json=data or {}, timeout=TIMEOUT
+                )
             else:
                 raise UserError(
-                    _("Unsupported request type, please only use 'GET' or 'POST'")
+                    self.env._("Unsupported request type, use 'GET' or 'POST'.")
                 )
+        except requests.exceptions.Timeout as error:
+            raise UserError(
+                self.env._("Timeout: Packlink PRO did not reply within %s seconds.")
+                % TIMEOUT
+            ) from error
+        except requests.exceptions.RequestException as error:
+            raise UserError(
+                self.env._("Packlink PRO connection error: %s") % error
+            ) from error
+        try:
             result = res.json()
-            packlink_pro_last_request = ("URL: {}\nData: {}").format(url, data)
-            self.carrier_id.log_xml( packlink_pro_last_request, "packlink_pro_last_request")
-            self.carrier_id.log_xml(result, "packlink_pro_last_response")
-
-            res.raise_for_status()
-        except requests.exceptions.Timeout as tmo:
-            raise UserError(_("Timeout: the server did not reply within 60s")) from tmo
-        except Exception as e:
+        except ValueError:
+            result = res.text
+        self.carrier_id.log_xml(f"{request_type} {url}\n{data}", "packlink_pro_request")
+        self.carrier_id.log_xml(result, "packlink_pro_response")
+        if not res.ok:
             raise UserError(
-                _("{error}\n{result}".format(error=e, result=result if result else ""))
-            ) from e
-        return_code, message = self._check_for_error(res)
-        if return_code != 200 and return_code != 201:
-            raise UserError(
-                _("Packlink PRO Error: {return_code} {message}").format(
-                    return_code=return_code, message=message
-                )
+                self.env._("Packlink PRO error %(code)s: %(result)s")
+                % {"code": res.status_code, "result": result}
             )
         return res
 
-    def _check_for_error(self, result):
-        message = "Webservice ERROR."
-        return_code = result.status_code
-        if return_code == 400:
-            message = "Bad Request"
-        elif return_code == 401:
-            message = "UnAuthorized"
-        elif return_code == 500:
-            message = "Internal Error"
-        else:
-            message = "Ok"
-
-        return return_code, message
-
     def get_services(self, vals):
-        res = self._send_api_request(
-            request_type="POST", url=self.urls["services"], data=vals
-        )
-        _logger.info("GET SERVICES: %s", res)
-        return res.json()
-
-    def get_track_shipment(self, vals):
-        self.urls["track_shipment"].replace("{id}", vals["id"])
-        res = self._send_api_request(
-            request_type="GET", url=self.urls["track_shipment"], data=vals
-        )
-        _logger.info("GET SERVICES: %s", res)
-        return res.json()
-
-    def get_label(self, vals):
-        result = []
-        res = self._send_api_request(request_type="GET", url=self.urls["label"].format(id=vals))
-        _logger.info("GET get_label: %s", res.json())
-        if res.json():
-            result = requests.get(url=res.json()[0])
-        return result
-
-    def get_customs(self, vals):
-        result = []
-        res = self._send_api_request(request_type="GET", url=self.urls["customs"].format(shipment_reference=vals))
-        _logger.info("GET get_customs: %s", res)
-        #if res.json():
-        #    result = requests.get(url=res.json()['url'])
-        return result
+        return self._send_api_request("POST", self.urls["services"], vals).json()
 
     def post_create_draft(self, vals):
-        res = self._send_api_request(
-            request_type="POST", url=self.urls["create_draft"], data=vals
-        )
-        _logger.info("POST post_create_draft: %s", res.json())
-        return res.json()
+        return self._send_api_request("POST", self.urls["create_draft"], vals).json()
 
     def post_create_order(self, vals):
-        res = self._send_api_request(
-            request_type="POST", url=self.urls["create_order"], data=vals
-        )
-        _logger.info("POST post_create_order: %s", res.json())
-        return res.json()
+        return self._send_api_request("POST", self.urls["create_order"], vals).json()
 
-    def get_shipment_details(self, vals):
-        res = self._send_api_request(request_type="GET", url=self.urls["shipment_detail"].format(shipment_reference=vals))
-        _logger.info("GET get_shipment_details: %s", res.json())
-        return res.json()
+    def get_shipment_details(self, reference):
+        url = self.urls["shipment_detail"].format(reference=reference)
+        return self._send_api_request("GET", url).json()
+
+    def get_label(self, reference):
+        """Download the first label PDF of a shipment."""
+        url = self.urls["label"].format(reference=reference)
+        labels = self._send_api_request("GET", url).json()
+        if not labels:
+            raise UserError(
+                self.env._("Packlink PRO has no label yet for shipment %s.") % reference
+            )
+        result = requests.get(url=labels[0], timeout=TIMEOUT)
+        if not result.ok:
+            raise UserError(
+                self.env._(
+                    "The label of shipment %(reference)s could not be downloaded "
+                    "(HTTP %(code)s). Labels of old shipments are deleted by the "
+                    "carrier after some time."
+                )
+                % {"reference": reference, "code": result.status_code}
+            )
+        return result
+
+    def is_international(self, from_country, from_zip, to_country, to_zip):
+        """Return True when origin and destination share no customs union."""
+        vals = {
+            "from": {"country_code": from_country, "postal_code": from_zip},
+            "to": {"country_code": to_country, "postal_code": to_zip},
+        }
+        res = self._send_api_request("POST", self.urls["customs_unions"], vals)
+        return not res.json().get("data")
+
+    def post_customs_invoice(self, vals):
+        """Create a customs invoice and return its identifier."""
+        res = self._send_api_request("POST", self.urls["customs_invoice"], vals)
+        invoice_id = res.json().get("id")
+        if not invoice_id:
+            raise UserError(
+                self.env._("Packlink PRO did not return the customs invoice id: %s")
+                % res.text
+            )
+        return invoice_id
+
+    def get_customs(self, customs_invoice_id):
+        """Download the customs invoice PDF."""
+        url = self.urls["customs_invoice_download"].format(id=customs_invoice_id)
+        check = requests.get(url=url, headers=self.headers, timeout=TIMEOUT)
+        if check.status_code == 404:
+            # Like labels, the PDF only exists once the shipment is paid
+            raise UserError(
+                self.env._(
+                    "The customs invoice %s exists in Packlink PRO but its PDF is not "
+                    "available yet. It is generated once the shipment is completed "
+                    "and paid in Packlink PRO."
+                )
+                % customs_invoice_id
+            )
+        download_url = self._send_api_request("GET", url).json().get("url")
+        if not download_url:
+            return None
+        pdf = requests.get(url=download_url, timeout=TIMEOUT)
+        if not pdf.ok:
+            raise UserError(
+                self.env._("The customs invoice PDF could not be downloaded (HTTP %s).")
+                % pdf.status_code
+            )
+        return pdf

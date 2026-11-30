@@ -1,26 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright 2021 Onestein (<https://www.onestein.nl>)
-     License OPL-1 (https://www.odoo.com/documentation/16.0/legal/licenses.html#odoo-apps). -->
-
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2024 Susanna Fort (https://github.com/vandekul)
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
     <record id="view_order_form" model="ir.ui.view">
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="inherit_id" ref="sale.view_order_form" />
         <field name="arch" type="xml">
             <page name="other_information" position="after">
-                <!-- S'ha canviat attrs invisible per l'atribut natiu invisible amb expressió de Python -->
-                <page 
-                    string="Packlink" 
-                    name="packlink_sale" 
+                <page
+                    string="Packlink PRO"
+                    name="packlink_sale"
                     invisible="not is_packlink_pro_delivery_type"
                 >
                     <group>
                         <group name="packlink_sale">
-                            <!-- Es manté invisible="1", ja que és correcte en camps tècnics ocults -->
-                            <field name="is_packlink_pro_delivery_type" invisible="1"/>
-                            <field name="packlink_pro_service_selected_id" string="Service Selected ID"/>
-                            <field name="packlink_pro_service_selected" string="Service Selected"/>
-                            <field name="packlink_pro_customs_required"/>
+                            <field name="is_packlink_pro_delivery_type" invisible="1" />
+                            <field name="packlink_pro_service_selected_id" />
+                            <field name="packlink_pro_service_selected" />
+                            <field name="packlink_pro_customs_required" />
                         </group>
                     </group>
                 </page>
