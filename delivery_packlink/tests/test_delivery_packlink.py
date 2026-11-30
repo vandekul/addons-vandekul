@@ -5,6 +5,8 @@ from unittest import mock
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from ..models.delivery_carrier import packlink_format_zip
+
 REQUESTS = "odoo.addons.delivery_packlink.models.packlink_pro_request.requests"
 API = "https://api.packlink.com"
 
@@ -200,7 +202,54 @@ class TestDeliveryPacklink(TransactionCase):
         with mock.patch(f"{REQUESTS}.post", return_value=FakeResponse([])):
             res = self.carrier.packlink_pro_rate_shipment(order)
         self.assertFalse(res["success"])
-        self.assertTrue(res["error_message"])
+        self.assertIn("98052", res["error_message"])
+
+    def test_format_zip(self):
+        cases = [
+            ("SE", "93195", "931 95"),
+            ("SE", "931 95", "931 95"),
+            ("GR", "54627", "546 27"),
+            ("CZ", "11000", "110 00"),
+            ("SK", "81101", "811 01"),
+            ("PL", "02495", "02-495"),
+            ("PT", "1000001", "1000-001"),
+            ("PT", "1000-001", "1000-001"),
+            ("NL", "1012ab", "1012 AB"),
+            ("GB", "sw1a1aa", "SW1A 1AA"),
+            ("IE", "D02X285", "D02 X285"),
+            ("MT", "VLT1117", "VLT 1117"),
+            ("CA", "K1A0B1", "K1A 0B1"),
+            ("JP", "1000001", "100-0001"),
+            ("BR", "01001000", "01001-000"),
+            ("LV", "LV-1050", "1050"),
+            ("LT", "LT-01100", "01100"),
+            ("LU", "L-1111", "1111"),
+            ("ES", " 43201 ", "43201"),
+            ("US", "98052", "98052"),
+            ("SE", "ABC", "ABC"),
+            ("SE", False, ""),
+            (False, "93195", "93195"),
+        ]
+        for country, zip_code, expected in cases:
+            with self.subTest(country=country, zip_code=zip_code):
+                self.assertEqual(packlink_format_zip(country, zip_code), expected)
+
+    def test_rate_shipment_formats_zip(self):
+        customer_se = self.env["res.partner"].create(
+            {
+                "name": "Tobias",
+                "street": "Storgatan 1",
+                "city": "Skelleftea",
+                "zip": "93195",
+                "country_id": self.env.ref("base.se").id,
+            }
+        )
+        order = self._create_order(customer_se)
+        calls = []
+        post, _get = self._api_mock(calls)
+        with mock.patch(f"{REQUESTS}.post", side_effect=post):
+            self.carrier.packlink_pro_rate_shipment(order)
+        self.assertEqual(calls[0][2]["to"], {"country": "SE", "zip": "931 95"})
 
     def test_send_shipping_domestic(self):
         order = self._create_order(self.customer_es)

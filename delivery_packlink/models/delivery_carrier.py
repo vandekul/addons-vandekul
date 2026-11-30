@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import base64
 import logging
+import re
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
@@ -24,6 +25,41 @@ PACKLINK_TRACKING_URLS = {
     "correos": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle"
     "?tracking-number={}",
 }
+
+# Packlink only knows postal codes written in the official format of each
+# country and returns no service at all otherwise (e.g. "93195" instead of
+# "931 95" for Sweden). Rules applied to the code without spaces nor hyphens.
+PACKLINK_ZIP_PREFIXES = {"LV": "LV", "LT": "LT", "LU": "L"}
+PACKLINK_ZIP_FORMATS = {
+    "SE": (r"^(\d{3})(\d{2})$", r"\1 \2"),
+    "GR": (r"^(\d{3})(\d{2})$", r"\1 \2"),
+    "CZ": (r"^(\d{3})(\d{2})$", r"\1 \2"),
+    "SK": (r"^(\d{3})(\d{2})$", r"\1 \2"),
+    "PL": (r"^(\d{2})(\d{3})$", r"\1-\2"),
+    "PT": (r"^(\d{4})(\d{3})$", r"\1-\2"),
+    "NL": (r"^(\d{4})([A-Z]{2})$", r"\1 \2"),
+    "GB": (r"^([A-Z0-9]{2,4})(\d[A-Z]{2})$", r"\1 \2"),
+    "IE": (r"^([A-Z0-9]{3})([A-Z0-9]{4})$", r"\1 \2"),
+    "MT": (r"^([A-Z]{3})(\d{4})$", r"\1 \2"),
+    "CA": (r"^([A-Z]\d[A-Z])(\d[A-Z]\d)$", r"\1 \2"),
+    "JP": (r"^(\d{3})(\d{4})$", r"\1-\2"),
+    "BR": (r"^(\d{5})(\d{3})$", r"\1-\2"),
+}
+
+
+def packlink_format_zip(country_code, zip_code):
+    """Return the postal code in the format Packlink expects for the country."""
+    zip_code = (zip_code or "").strip()
+    if not zip_code or not country_code:
+        return zip_code
+    compact = re.sub(r"[\s-]", "", zip_code.upper())
+    prefix = PACKLINK_ZIP_PREFIXES.get(country_code)
+    if prefix and compact.startswith(prefix) and compact[len(prefix) :].isdigit():
+        return compact[len(prefix) :]
+    rule = PACKLINK_ZIP_FORMATS.get(country_code)
+    if rule and re.match(rule[0], compact):
+        return re.sub(rule[0], rule[1], compact)
+    return zip_code
 
 
 class DeliveryCarrier(models.Model):
@@ -217,17 +253,23 @@ class DeliveryCarrier(models.Model):
     # Requests values
     # ------------------------------------------------------------------
 
+    def _packlink_zip(self, partner):
+        return packlink_format_zip(partner.country_id.code, partner.zip)
+
     def _prepare_packlink_pro_order(self, order):
         length, height, width, weight = self._prepare_order_package(order)
         company = self.env.company
         return {
-            "from": {"country": company.country_id.code, "zip": company.zip},
+            "from": {
+                "country": company.country_id.code,
+                "zip": self._packlink_zip(company),
+            },
             "packages": [
                 {"length": length, "height": height, "width": width, "weight": weight}
             ],
             "to": {
                 "country": order.partner_shipping_id.country_id.code,
-                "zip": order.partner_shipping_id.zip,
+                "zip": self._packlink_zip(order.partner_shipping_id),
             },
         }
 
@@ -246,7 +288,7 @@ class DeliveryCarrier(models.Model):
                 "email": contact.email or address.email or company.email,
                 "street1": address.street,
                 "city": address.city,
-                "zip_code": address.zip,
+                "zip_code": self._packlink_zip(address),
                 "country": address.country_id.code,
                 "state": address.state_id.code,
             },
@@ -269,7 +311,7 @@ class DeliveryCarrier(models.Model):
                 "email": partner.email,
                 "street1": partner.street,
                 "city": partner.city,
-                "zip_code": partner.zip,
+                "zip_code": self._packlink_zip(partner),
                 "state": partner.state_id.code,
                 "country": partner.country_id.code,
             },
@@ -289,7 +331,10 @@ class DeliveryCarrier(models.Model):
         if picking.packlink_pro_customs_required:
             return True
         return request.is_international(
-            company.country_id.code, company.zip, partner.country_id.code, partner.zip
+            company.country_id.code,
+            self._packlink_zip(company),
+            partner.country_id.code,
+            self._packlink_zip(partner),
         )
 
     def _packlink_customs_items(self, order, weight):
@@ -355,7 +400,7 @@ class DeliveryCarrier(models.Model):
                 if is_company_sender
                 else "",
                 "address": " ".join(filter(None, [address.street, address.street2])),
-                "postal_code": address.zip,
+                "postal_code": self._packlink_zip(address),
                 "city": address.city,
                 "country": address.country_id.code,
                 "phone_number": contact.phone or address.phone or company.phone,
@@ -372,7 +417,7 @@ class DeliveryCarrier(models.Model):
                 "vat_number": (partner.vat or "") if receiver_type == "company" else "",
                 "eori_number": "",
                 "address": " ".join(filter(None, [partner.street, partner.street2])),
-                "postal_code": partner.zip,
+                "postal_code": self._packlink_zip(partner),
                 "city": partner.city,
                 "country": partner.country_id.code,
                 "phone_number": partner.phone or partner.mobile or "",
@@ -426,8 +471,14 @@ class DeliveryCarrier(models.Model):
                 "success": False,
                 "price": 0.0,
                 "error_message": _(
-                    "No Packlink PRO service is available for this destination."
-                ),
+                    "No Packlink PRO service is available for this destination "
+                    "(%(country)s, postal code %(zip)s). Check that the postal code "
+                    "exists and is correct."
+                )
+                % {
+                    "country": order.partner_shipping_id.country_id.name or "-",
+                    "zip": self._packlink_zip(order.partner_shipping_id) or "-",
+                },
                 "warning_message": False,
             }
         return {
