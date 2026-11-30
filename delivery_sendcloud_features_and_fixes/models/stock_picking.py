@@ -1,165 +1,155 @@
 # Copyright 2023 Vandekul (<https://github.com/vandekul>)
 # License OPL-1 (https://www.odoo.com/documentation/16.0/legal/licenses.html#odoo-apps).
 
-from collections import defaultdict
 import logging
-import json
-import uuid
-import pprint
+from types import SimpleNamespace
 
-from odoo import api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
-from odoo.tools.safe_eval import safe_eval
+from odoo import _, models
+from odoo.exceptions import ValidationError
+from odoo.tools import float_round
 
 _logger = logging.getLogger(__name__)
 
-
 class StockPicking(models.Model):
-    _name = "stock.picking"
-    _inherit = ["stock.picking"]
+    _inherit = "stock.picking"
+
+    # ------------------------------------------------------------------ #
+    # Pes                                                                 #
+    # ------------------------------------------------------------------ #
+
+    def _sendcloud_product_billable_weight(self, product):
+        """Pes facturable d'una unitat en kg (el mateix que fa servir la
+        comanda): el més gran entre el real (per a un KIT, el pes del KIT o
+        la suma dels components) i el volumètric."""
+        return self._sendcloud_convert_weight_to_kg(product._get_sendcloud_unit_weight())
+
+    def _sendcloud_check_collo_weight(self, weight):
+        # El pes de la comanda ja és el facturable (real o volumètric, el més gran)
+        order_weight = self.sale_id.sendcloud_order_weight
+        if order_weight:
+            self.shipping_weight = order_weight
+            weight = order_weight
+        return super()._sendcloud_check_collo_weight(weight=weight)
+
+    # ------------------------------------------------------------------ #
+    # Elements del paquet (parcel_items)                                  #
+    # ------------------------------------------------------------------ #
+
+    def _sendcloud_moves_for_package(self, package=False):
+        """Mateixa selecció de moviments que fa l'OCA per a un paquet."""
+        move_lines = self.move_ids.mapped("move_line_ids")
+        if package:
+            move_lines = move_lines.filtered(
+                lambda ml: ml.package_id == package or ml.result_package_id == package
+            )
+        else:
+            move_lines = move_lines.filtered(
+                lambda ml: not ml.package_id and not ml.result_package_id
+            )
+        return move_lines.mapped("move_id") if move_lines else self.move_ids
 
     def _prepare_sendcloud_vals_from_picking(self, package=False):
-
         vals = super()._prepare_sendcloud_vals_from_picking(package=package)
+        if not self.sudo().carrier_id.sendcloud_integration_id.kit_product:
+            return vals
 
-        kit_product = self.sudo().carrier_id.sendcloud_integration_id.kit_product
-
-        if kit_product:
-            move_lines = self.move_ids.mapped("move_line_ids")
-            if package:
-                move_lines = move_lines.filtered(lambda l: l.package_id == package or l.result_package_id == package)
-            else:
-                move_lines = move_lines.filtered(lambda l: not l.package_id and not l.result_package_id)
-            if move_lines:
-                moves = move_lines.mapped("move_id")
-            else:
-                moves = self.move_ids  # TODO should be never the case, raise an error?
-            parcel_items = []
-            total_weight = 0.0
-            kit_description = ""
-            for move in moves:
-                # If we want to send only KIT product and not all sub-products
-                _logger.info("\nPRODUCT_NAME: %s\n", move.sale_line_id.product_id.display_name)
-                if move.sale_line_id.product_id.is_kits:
-                    if kit_description != move.sale_line_id.product_id.display_name and kit_product:
-                        line_vals = self._prepare_sendcloud_item_vals_from_kit(move, package=package)
-                        kit_description = line_vals["description"]
-                        total_weight += line_vals["weight"]
-                        parcel_items += [line_vals]
-                        #_logger.info("\n1.TOTAL WEIGHT: %s\n", line_vals["weight"])
-            if parcel_items:
-                vals["parcel_items"] = parcel_items
-            #_logger.info("\n2.VALS: %s\n",  vals["parcel_items"])
+        # Un element per línia de venda: els KIT com a producte únic i la
+        # resta de productes tal com els prepara l'OCA
+        parcel_items = []
+        kit_moves_by_line = {}
+        for move in self._sendcloud_moves_for_package(package):
+            sale_product = move.sale_line_id.product_id
+            # is_kits el defineix mrp; sense mrp cap producte es considera kit
+            if "is_kits" in sale_product._fields and sale_product.is_kits:
+                kit_moves_by_line.setdefault(move.sale_line_id, self.env["stock.move"])
+                kit_moves_by_line[move.sale_line_id] |= move
+                continue
+            line_vals = self._prepare_sendcloud_item_vals_from_moves(move, package=package)
+            # l'OCA espera el pes total del moviment i el passa a pes unitari
+            line_vals["weight"] = (
+                line_vals["weight"] / line_vals["quantity"] if line_vals["quantity"] else 0.0
+            )
+            parcel_items.append(line_vals)
+        for sale_line, moves in kit_moves_by_line.items():
+            parcel_items.append(self._prepare_sendcloud_item_vals_from_kit(sale_line, moves))
+        vals["parcel_items"] = parcel_items
         return vals
 
     def _prepare_sendcloud_item_vals_from_moves(self, move, package=False):
-        volumetric_weight = 0
         line_vals = super()._prepare_sendcloud_item_vals_from_moves(move=move, package=package)
-        if move.product_id.product_height > 0 and move.product_id.product_width > 0 and move.product_id.product_length > 0:
-            volumetric_weight = ((
-                    move.product_id.product_height * move.product_id.product_width * move.product_id.product_length) / 5000)
+        # Pes total del moviment (l'OCA el divideix per la quantitat)
+        weight = self._sendcloud_convert_weight_to_kg(move.product_id.weight) * line_vals["quantity"]
 
-        if volumetric_weight > move.product_id.weight:
-            self.shipping_weight = self._sendcloud_convert_weight_to_kg(volumetric_weight)
+        # Preu del component d'un KIT: part proporcional al cost dins del KIT
+        sale_line = move.sale_line_id
+        price_unit = self._sendcloud_sale_line_unit_value(sale_line)
+        if sale_line.product_id != move.product_id and sale_line.purchase_price:
+            price = (move.product_id.standard_price / sale_line.purchase_price) * price_unit
         else:
-            self.shipping_weight = self._sendcloud_convert_weight_to_kg(move.product_id.weight)
-
-        weight = self._sendcloud_convert_weight_to_kg(move.product_id.weight)
-
-        # Modify how to calc price from BOM (1/2)
-        if move.sale_line_id.purchase_price != 0:
-            price = round(
-                ((move.product_id.standard_price / move.sale_line_id.purchase_price) * move.sale_line_id.price_unit), 2)
-        else:
-            price = round(move.sale_line_id.price_unit, 2)
-
-        description = move.product_id.display_name
+            price = price_unit
 
         line_vals.update(
-            {"weight": weight,
-             "description": description,
-             "value": price
-             }
+            {
+                "weight": weight,
+                "description": move.product_id.display_name,
+                "value": float_round(price, precision_digits=2),
+            }
         )
         return line_vals
 
-    def _prepare_sendcloud_item_vals_from_kit(self, move, package=False):
-        volumetric_weight = 0
-        #_logger.info("KIT %s %s", move.sale_line_id.product_id.is_kits, move.product_id)
-        # Modify weight to get from product_id
-        # Calculem el valor volumètric si tenim les mides i ens quedem amb el valor més alt
-        if move.sale_line_id.product_id.product_height > 0 and move.sale_line_id.product_id.product_width > 0 and move.sale_line_id.product_id.product_length > 0:
-            volumetric_weight = ((
-                    move.sale_line_id.product_id.product_height * move.sale_line_id.product_id.product_width * move.sale_line_id.product_id.product_length) / 5000)
+    def _sendcloud_sale_line_unit_value(self, sale_line):
+        """Preu unitari sense impostos i amb descompte de la línia de venda."""
+        if sale_line.product_uom_qty:
+            return sale_line.price_subtotal / sale_line.product_uom_qty
+        return sale_line.price_unit
 
-        if volumetric_weight > move.sale_line_id.product_id.weight:
-            weight = self._sendcloud_convert_weight_to_kg(move.sale_line_id.product_id.weight)
-        else:
-            weight = self._sendcloud_convert_weight_to_kg(volumetric_weight)
+    def _prepare_sendcloud_item_vals_from_kit(self, sale_line, moves):
+        """Element únic per a un KIT a partir de la seva línia de venda."""
+        kit = sale_line.product_id
+        quantity = int(sale_line.product_uom_qty)
+        weight = self._sendcloud_product_billable_weight(kit)
+        price = float_round(self._sendcloud_sale_line_unit_value(sale_line), precision_digits=2)
 
-        quantity = int(move.product_uom_qty)  # TODO should be quantity_done ?
-        partner_country = self.partner_id.country_id.code
-        is_outside_eu = not self.partner_id.sendcloud_is_in_eu
-
-        partner_state = self.partner_id.state_id.code
-        state_requires_hs_code = self._check_state_requires_hs_code(partner_country, partner_state)
-        price = round(move.sale_line_id.price_unit,2)
-        description = move.sale_line_id.product_id.display_name
-
-
-        # Parcel items (mandatory)
+        # Parcel items (mandatory); weight i value són per unitat
         line_vals = {
-            "description": description,
+            "description": kit.display_name,
             "quantity": quantity,
-            "weight": (weight*quantity),
-            # Modify how to calc price from BOM (2/2)
+            "weight": weight,
             "value": price,
             # not converted to euro as the currency is always set
         }
-        _logger.info("\nSENDCLOUD ITEM: Descr %s - Quanty %f - Weight %f - Price %f", move.product_id.display_name, quantity, weight, price)
-        # Parcel items (mandatory when shipping outside of EU)
+        _logger.info(
+            "SENDCLOUD KIT ITEM: %s - qty %s - weight %s - value %s",
+            kit.display_name, quantity, weight, price,
+        )
+
+        # Parcel items (mandatory when shipping outside of EU): el codi HS i
+        # el país d'origen són els del producte KIT, no els dels components
+        partner = self.partner_id
+        is_outside_eu = not partner.sendcloud_is_in_eu
+        state_requires_hs_code = self._check_state_requires_hs_code(
+            partner.country_id.code, partner.state_id.code
+        )
         if is_outside_eu or state_requires_hs_code:
-            parcel_item_outside_eu = self._prepare_sendcloud_parcel_items_outside_eu(move)
-            if not parcel_item_outside_eu.get("hs_code"):
+            customs = self._prepare_sendcloud_parcel_items_outside_eu(
+                SimpleNamespace(product_tmpl_id=kit.product_tmpl_id)
+            )
+            if not customs.get("hs_code"):
                 raise ValidationError(
                     _(
                         "Harmonized System Code is mandatory when shipping outside of EU and to some states.\n"
                         "You should set the HS Code for product %s"
                     )
-                    % move.sale_line_id.product_tmpl_id.name
+                    % kit.product_tmpl_id.name
                 )
-            if not parcel_item_outside_eu.get("origin_country"):
+            if not customs.get("origin_country"):
                 raise ValidationError(
                     _("Origin Country is mandatory when shipping outside of EU and to some states.")
                 )
-            line_vals.update(parcel_item_outside_eu)
+            line_vals.update(customs)
+
         # Parcel items (optional)
-        if move.sale_line_id.product_id.default_code:
-            line_vals.update(
-                {"sku": move.sale_line_id.product_id.default_code}
-            )  # TODO product.barcode or product.id
-        line_vals.update(
-            {
-                "product_id": ""
-                # TODO product_id: product_code, the internal ID of the product. Is there a way to retrieve product (internal_code) from Sendcloud?
-            }
-        )
-        line_vals.update(
-            {
-                "properties": {}
-                # TODO The list of properties of the product. Used as a JSON object with {‘key’: ‘value’}
-            }
-        )
-        _logger.info("KIT %s", pprint.pformat(line_vals))
+        if kit.default_code:
+            line_vals["sku"] = kit.default_code
+        line_vals.update({"product_id": "", "properties": {}})
         return line_vals
-
-    def _sendcloud_check_collo_weight(self, weight):
-        order = self.env["sale.order"].search([('name', '=', self.origin)])
-        if order.sendcloud_order_weight > order.sendcloud_order_volumetric_weight:
-            self.shipping_weight = order.sendcloud_order_weight
-        else:
-            self.shipping_weight = order.sendcloud_order_volumetric_weight
-
-        #_logger.info("SENDCLOUD CHECK COLLO WEIGHT: %s (%s)\n", order, self.shipping_weight)
-
-        return super()._sendcloud_check_collo_weight(weight=self.shipping_weight)

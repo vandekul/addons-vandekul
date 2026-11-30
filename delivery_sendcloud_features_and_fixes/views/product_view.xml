@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Botó al costat del pes (fitxa de producte i de variant) -->
+    <record id="product_template_form_view_weight_from_bom" model="ir.ui.view">
+        <field name="name">product.template.form.weight.from.bom</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='weight']/field[@name='weight_uom_name']" position="after">
+                <field name="bom_count" invisible="1"/>
+                <button name="action_update_weight_from_bom" type="object"
+                        string="Update from BoM" icon="fa-refresh"
+                        class="btn-link" invisible="not bom_count"
+                        help="Set the weight as the sum of the weights of the components of the bill of materials"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_variant_easy_edit_view_weight_from_bom" model="ir.ui.view">
+        <field name="name">product.product.easy.edit.weight.from.bom</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_variant_easy_edit_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='weight']/.." position="inside">
+                <field name="bom_count" invisible="1"/>
+                <button name="action_update_weight_from_bom" type="object"
+                        string="Update from BoM" icon="fa-refresh"
+                        class="btn-link" invisible="not bom_count"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Acció per a diversos productes des de la llista -->
+    <record id="action_product_template_update_weight_from_bom" model="ir.actions.server">
+        <field name="name">Update weight from BoM</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_update_weight_from_bom()</field>
+    </record>
+
+    <record id="action_product_product_update_weight_from_bom" model="ir.actions.server">
+        <field name="name">Update weight from BoM</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_update_weight_from_bom()</field>
+    </record>
+</odoo>

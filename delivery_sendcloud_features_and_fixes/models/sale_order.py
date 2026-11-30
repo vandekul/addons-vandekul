@@ -20,38 +20,50 @@ class SaleOrder(models.Model):
 
     sendcloud_order_volumetric_weight = fields.Float(compute="_compute_sendcloud_order_volumetric_weight")
 
+    @api.depends(
+        "order_line.product_id.weight",
+        "order_line.product_id.product_height",
+        "order_line.product_id.product_width",
+        "order_line.product_id.product_length",
+        "order_line.product_qty",
+        "order_line.display_type",
+    )
+    def _compute_sendcloud_order_weight(self):
+        # Pes facturable de la comanda: el més gran entre el real i el
+        # volumètric. El real d'un KIT és el més gran entre el pes del KIT i
+        # la suma dels seus components. L'OCA el fa servir per triar la franja
+        # de pes (_is_available_for_order, available_carriers) i com a pes del
+        # paquet.
+        for order in self:
+            lines = order.order_line.filtered(
+                lambda ol: not ol.display_type and ol.product_id.type == "consu"
+            )
+            weight = sum(
+                line.product_id._get_sendcloud_real_weight() * line.product_qty
+                for line in lines
+            )
+            weight = self._sendcloud_convert_weight_to_kg(weight)
+            order.sendcloud_order_weight = max(weight, order.sendcloud_order_volumetric_weight)
+
     def _get_delivery_methods(self):
-        # Modify the shipping methods so that it takes into account only those that meet the weight of the order
-        weight = 0
-        resultat = []
+        # El filtre per pes (real o volumètric) ja el fa l'OCA a
+        # _is_available_for_order a partir de sendcloud_order_weight
         available_carriers = super()._get_delivery_methods()
-        sendcloud_carriers = available_carriers.filtered(
-            lambda c: c.delivery_type == "sendcloud" and c.sendcloud_is_return is False
-        )
-        order = self.env["sale.order"].browse(self.env.context.get("sale_order_id"))
+        if len(self) != 1:
+            return available_carriers
 
-        if order.sendcloud_order_weight > order.sendcloud_order_volumetric_weight:
-            weight = order.sendcloud_order_weight
-        else:
-            weight = order.sendcloud_order_volumetric_weight
-        sendcloud_carriers = sendcloud_carriers.filtered(
-            lambda c: c.sendcloud_min_weight <= weight <= c.sendcloud_max_weight
-        )
-
-        other_carriers = available_carriers.filtered(lambda c: c.delivery_type != "sendcloud")
-        resultat_total = sendcloud_carriers + other_carriers
-
-        # Ordenamos los métodos de envío de más barato a más caro
+        # Ordenem els mètodes d'enviament del més barat al més car
         def get_dc_price(dc):
-            res = dc.rate_shipment(order)
-            return res['price']
+            return dc.rate_shipment(self)["price"]
 
-        resultat = resultat_total.sorted(key=get_dc_price)
-        number_of_carriers = self.sudo().carrier_id.sendcloud_integration_id.number_of_carriers
-        if number_of_carriers <= 0:
-            return resultat
-        else:
-            return resultat[:number_of_carriers]
+        resultat = available_carriers.sorted(key=get_dc_price)
+        # El límit de la integració de Sendcloud només s'aplica als mètodes
+        # de Sendcloud (els més barats); els altres es mostren sempre
+        sendcloud_carriers = resultat.filtered(lambda c: c.delivery_type == "sendcloud")
+        number_of_carriers = sendcloud_carriers.sendcloud_integration_id[:1].number_of_carriers
+        if number_of_carriers > 0:
+            resultat -= sendcloud_carriers[number_of_carriers:]
+        return resultat
 
     def _cart_update(self, *args, **kwargs):
         """ Override to update carrier quotation if quantity changed """
@@ -61,20 +73,19 @@ class SaleOrder(models.Model):
 
 
     @api.depends(
-        "order_line.product_id.weight",
+        "order_line.product_id.product_height",
+        "order_line.product_id.product_width",
+        "order_line.product_id.product_length",
         "order_line.product_qty",
         "order_line.display_type",
     )
     def _compute_sendcloud_order_volumetric_weight(self):
-        volumetric_weight = 0
         for order in self:
-
-            for line in order.order_line:
-                if line.product_id.type == 'consu' and line.product_id.is_storable:
-                    if line.product_id.product_height > 0 and line.product_id.product_width > 0 and line.product_id.product_length > 0:
-                        volumetric_weight += ((line.product_id.product_height * line.product_id.product_width * line.product_id.product_length)/5000)* line.product_qty
-                    #_logger.info("Line %s %s x %s x %s = %s\n", line.product_id.name, line.product_id.product_height,
-                    #             line.product_id.product_width, line.product_id.product_length, volumetric_weight)
-                #_logger.info("Heigh x lenght x width = %s\n", volumetric_weight)
-
-            order.sendcloud_order_volumetric_weight = round(volumetric_weight,2)
+            volumetric_weight = sum(
+                line.product_id._get_sendcloud_volumetric_weight() * line.product_qty
+                for line in order.order_line
+                if not line.display_type
+                and line.product_id.type == "consu"
+                and line.product_id.is_storable
+            )
+            order.sendcloud_order_volumetric_weight = round(volumetric_weight, 2)
