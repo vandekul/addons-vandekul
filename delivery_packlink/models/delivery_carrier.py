@@ -26,6 +26,9 @@ PACKLINK_TRACKING_URLS = {
     "?tracking-number={}",
 }
 
+# Customs mention of the items given for free (warranty replacements...)
+NO_COMMERCIAL_VALUE = "No commercial value"
+
 # Packlink only knows postal codes written in the official format of each
 # country and returns no service at all otherwise (e.g. "93195" instead of
 # "931 95" for Sweden). Rules applied to the code without spaces nor hyphens.
@@ -210,21 +213,35 @@ class DeliveryCarrier(models.Model):
         return order_type
 
     def _prepare_order_package(self, order):
-        """Return (length, height, width, weight) of the order package."""
+        """Return (length, height, width, weight) of the order package.
+
+        The same values are used to ask the rates and to create the shipment.
+        The weight is the real weight of the shipped products (a kit counts
+        with the weight of the kit product, not of its components) or the
+        volumetric weight of the package, whichever is greater.
+        """
         lines = self._packlink_shipping_lines(order)
         order_type = self._get_order_type(order)
-        length = height = width = weight = 0.0
+        real_weight = sum(
+            line.product_id.weight * line.product_uom_qty for line in lines
+        )
         if order_type == "kit":
+            # Kit boxes are stacked: one box height per kit unit
+            kits = sum(
+                line.product_uom_qty
+                for line in lines
+                if self._packlink_is_kit(line.product_id)
+            )
             length = self.packlink_pro_kit_length
-            height = self.packlink_pro_kit_height
             width = self.packlink_pro_kit_width
+            height = self.packlink_pro_kit_height * max(kits, 1)
         elif order_type == "stacked":
             length = self.packlink_pro_kit_length
             width = self.packlink_pro_kit_width
+            height = 0.0
             accessories = False
             for line in lines:
                 product = line.product_id
-                weight += product.weight * line.product_uom_qty
                 if product.product_height:
                     height += product.product_height * line.product_uom_qty
                 elif not accessories:
@@ -234,18 +251,17 @@ class DeliveryCarrier(models.Model):
             length = self.packlink_pro_envelope_length
             height = self.packlink_pro_envelope_height
             width = self.packlink_pro_envelope_width
-            weight = sum(
-                line.product_id.weight * line.product_uom_qty for line in lines
-            )
         coefficient = self.packlink_pro_volumetric_coefficient or 5000
-        weight = max(weight, (length * height * width) / coefficient)
+        volumetric_weight = (length * height * width) / coefficient
+        weight = round(max(real_weight, volumetric_weight), 3)
         _logger.debug(
-            "Packlink PRO %s package %sx%sx%s %s kg",
+            "Packlink PRO %s package %sx%sx%s: real %s kg, volumetric %s kg",
             order_type,
             length,
             height,
             width,
-            weight,
+            real_weight,
+            volumetric_weight,
         )
         return (length, height, width, weight)
 
@@ -293,7 +309,7 @@ class DeliveryCarrier(models.Model):
                 "state": address.state_id.code,
             },
             "content": self._packlink_content(order),
-            "contentvalue": order.amount_untaxed,
+            "contentvalue": self._packlink_content_value(order),
             "service_id": order.packlink_pro_service_selected_id,
             "source": order.name,
             "packages": [
@@ -337,22 +353,107 @@ class DeliveryCarrier(models.Model):
             self._packlink_zip(partner),
         )
 
+    @staticmethod
+    def _packlink_reward(line):
+        """Loyalty reward (promotion, coupon) of a line, if sale_loyalty is
+        installed."""
+        return line.reward_id if "reward_id" in line._fields else None
+
+    def _packlink_discount_lines(self, order):
+        """Negative order lines that discount the goods (promotions, coupons,
+        global discounts), not the shipping."""
+        return order.order_line.filtered(
+            lambda line: not line.is_delivery
+            and not line.display_type
+            and line.price_subtotal < 0
+            and not (
+                self._packlink_reward(line)
+                and self._packlink_reward(line).reward_type == "shipping"
+            )
+        )
+
+    def _packlink_line_values(self, order):
+        """Declared value (tax excluded) of each shipped line.
+
+        A kit is a single line with the kit price. Line discounts are already
+        in the subtotal; discount lines (promotions, coupons) are spread over
+        the products they apply to, in proportion to their value.
+        """
+        lines = self._packlink_shipping_lines(order)
+        values = {line: line.price_subtotal for line in lines}
+        for discount in self._packlink_discount_lines(order):
+            targets = lines
+            reward = self._packlink_reward(discount)
+            if reward and reward.discount_applicability == "specific":
+                products = lines.product_id.filtered_domain(
+                    reward._get_discount_product_domain()
+                )
+                targets = (
+                    lines.filtered_domain([("product_id", "in", products.ids)]) or lines
+                )
+            base = sum(values[line] for line in targets)
+            if base <= 0:
+                continue
+            shares = {line: values[line] / base for line in targets}
+            for line in targets:
+                values[line] += discount.price_subtotal * shares[line]
+        return {line: max(value, 0.0) for line, value in values.items()}
+
+    def _packlink_content_value(self, order):
+        """Value of the shipped goods, without shipping and after discounts."""
+        return round(sum(self._packlink_line_values(order).values()), 2)
+
+    def _packlink_shipping_cost(self, order):
+        """Shipping charged to the customer, after shipping discounts."""
+        lines = order.order_line.filtered(
+            lambda line: line.is_delivery
+            or (
+                self._packlink_reward(line)
+                and self._packlink_reward(line).reward_type == "shipping"
+            )
+        )
+        return round(max(sum(lines.mapped("price_subtotal")), 0.0), 2)
+
+    def _packlink_free_item_value(self, order, line):
+        """Unit value declared for a free item: its price on the order or, if
+        it has none, its sales price."""
+        if line.price_unit > 0:
+            return round(line.price_unit, 2)
+        product = line.product_id
+        return round(
+            product.currency_id._convert(
+                product.lst_price,
+                order.currency_id,
+                order.company_id,
+                order.date_order or fields.Date.today(),
+            ),
+            2,
+        )
+
     def _packlink_customs_items(self, order, weight):
         """One inventory line per shipped order line (a kit is a single line)."""
         items = []
-        for line in self._packlink_shipping_lines(order):
+        line_values = self._packlink_line_values(order)
+        for line, line_value in line_values.items():
             product = line.product_id
+            description = product.name or line.name or ""
+            unit_value = round(line_value / line.product_uom_qty, 2)
+            if not unit_value:
+                # Free item (e.g. warranty replacement): customs need a value,
+                # so declare the sale price and mark it with no commercial value
+                unit_value = self._packlink_free_item_value(order, line)
+                description = f"{description[:232]} - {NO_COMMERCIAL_VALUE}"
             items.append(
                 {
                     "tariff_number": product.hs_code
                     or self.packlink_pro_customs_tariff
                     or "",
-                    "description": (product.name or line.name or "")[:255],
+                    "description": description[:255],
                     "country_of_origin": product.country_of_origin.code
                     or self.env.company.country_id.code,
                     "item_value": {
                         "currency": order.currency_id.name,
-                        "value": round(line.price_reduce_taxexcl, 2),
+                        "value": unit_value,
                     },
                     "item_weight": product.weight or 0.0,
                     "quantity": int(line.product_uom_qty),
@@ -430,14 +531,7 @@ class DeliveryCarrier(models.Model):
                 # Transport cost ("Shipping cost" in the PDF), not the goods value
                 "cost": {
                     "currency": order.currency_id.name,
-                    "value": round(
-                        sum(
-                            order.order_line.filtered("is_delivery").mapped(
-                                "price_subtotal"
-                            )
-                        ),
-                        2,
-                    ),
+                    "value": self._packlink_shipping_cost(order),
                 },
             },
             "signature": {"full_name": contact.name, "city": address.city},
@@ -447,25 +541,53 @@ class DeliveryCarrier(models.Model):
     # delivery.carrier API
     # ------------------------------------------------------------------
 
-    def packlink_pro_rate_shipment(self, order):
-        price = 0.0
-        request = PacklinkProRequest(self)
-        services = request.get_services(self._prepare_packlink_pro_order(order))
+    def _packlink_select_service(self, order):
+        """Return the cheapest Packlink PRO service matching the carrier options,
+        or None when there is none."""
+        services = PacklinkProRequest(self).get_services(
+            self._prepare_packlink_pro_order(order)
+        )
+        best = None
         for service in services:
             try:
-                base_price = service["price"]["base_price"]
+                price = service["price"]["base_price"]
                 if (
-                    self.packlink_pro_dropoff == service["dropoff"]
+                    price
+                    and self.packlink_pro_dropoff == service["dropoff"]
                     and self.packlink_pro_delivery_to_parcelshop
                     == service["delivery_to_parcelshop"]
-                    and (base_price < price or price == 0.0)
+                    and (best is None or price < best["price"]["base_price"])
                 ):
-                    price = base_price
-                    order.packlink_pro_service_selected = service["carrier_name"]
-                    order.packlink_pro_service_selected_id = service["id"]
-                    order.packlink_pro_customs_required = service["customs_required"]
+                    best = service
             except (KeyError, TypeError):
                 _logger.debug("Packlink PRO: skipping service %s", service)
+        return best
+
+    def _packlink_store_service(self, order):
+        """Save on the order the service that will be used for the shipment."""
+        try:
+            service = self._packlink_select_service(order)
+        except UserError as error:
+            _logger.warning(
+                "Packlink PRO: no service saved on order %s: %s", order.name, error
+            )
+            service = None
+        service = service or {}
+        order.write(
+            {
+                "packlink_pro_service_selected": service.get("carrier_name", False),
+                "packlink_pro_service_selected_id": service.get("id", 0),
+                "packlink_pro_customs_required": bool(service.get("customs_required")),
+            }
+        )
+
+    def packlink_pro_rate_shipment(self, order):
+        # Do not write on the order here: the website checkout asks the rate of
+        # every delivery method in parallel requests, and writing the same order
+        # from all of them raises concurrent update errors. The service is saved
+        # when the delivery method is set (see sale.order.set_delivery_line).
+        service = self._packlink_select_service(order)
+        price = service["price"]["base_price"] if service else 0.0
         if not price:
             return {
                 "success": False,
@@ -494,12 +616,15 @@ class DeliveryCarrier(models.Model):
         for picking in pickings.filtered(lambda p: p.picking_type_code == "outgoing"):
             # The package is built from the sale order (see _packlink_shipping_lines)
             order = self._packlink_get_order(picking)
+            if order and not order.packlink_pro_service_selected_id:
+                self._packlink_store_service(order)
             length, height, width, weight = self._prepare_order_package(order)
             picking.write(
                 {
                     "packlink_pro_length": length,
                     "packlink_pro_height": height,
                     "packlink_pro_width": width,
+                    "packlink_pro_weight": weight,
                     "packlink_pro_customs_required": (
                         order.packlink_pro_customs_required
                     ),

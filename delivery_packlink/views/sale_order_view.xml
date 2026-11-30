@@ -18,6 +18,7 @@
                             <field name="packlink_pro_service_selected_id" />
                             <field name="packlink_pro_service_selected" />
                             <field name="packlink_pro_customs_required" />
+                            <field name="packlink_pro_weight" />
                         </group>
                     </group>
                 </page>

@@ -18,6 +18,12 @@ class StockPicking(models.Model):
     packlink_pro_length = fields.Float(string="Package length", copy=False)
     packlink_pro_height = fields.Float(string="Package height", copy=False)
     packlink_pro_width = fields.Float(string="Package width", copy=False)
+    packlink_pro_weight = fields.Float(
+        string="Packlink PRO weight",
+        copy=False,
+        help="Weight sent to Packlink PRO: the greater of the real weight of the "
+        "shipped products and the volumetric weight of the package.",
+    )
     packlink_pro_customs_required = fields.Boolean(
         string="Customs required", copy=False
     )

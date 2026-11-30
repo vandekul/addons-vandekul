@@ -47,6 +47,11 @@
                     invisible="delivery_type != 'packlink_pro'"
                 />
                 <field
+                    name="packlink_pro_weight"
+                    readonly="1"
+                    invisible="delivery_type != 'packlink_pro'"
+                />
+                <field
                     name="packlink_pro_customs_required"
                     invisible="delivery_type != 'packlink_pro'"
                 />

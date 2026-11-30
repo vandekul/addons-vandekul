@@ -100,7 +100,9 @@ class TestDeliveryPacklink(TransactionCase):
                 ],
             }
         )
-        order.set_delivery_line(self.carrier, 20.0)
+        post, _get = self._api_mock([])
+        with mock.patch(f"{REQUESTS}.post", side_effect=post):
+            order.set_delivery_line(self.carrier, 20.0)
         order.packlink_pro_service_selected_id = 123
         order.action_confirm()
         return order
@@ -194,7 +196,22 @@ class TestDeliveryPacklink(TransactionCase):
             res = self.carrier.packlink_pro_rate_shipment(order)
         self.assertTrue(res["success"])
         self.assertEqual(res["price"], 10.0)
+        # Rating does not write on the order (parallel website requests)
+        self.assertEqual(order.packlink_pro_service_selected_id, 123)
+
+    def test_set_delivery_line_stores_service(self):
+        order = self._create_order(self.customer_us)
+        order.write(
+            {
+                "packlink_pro_service_selected_id": 0,
+                "packlink_pro_customs_required": False,
+            }
+        )
+        post, _get = self._api_mock([])
+        with mock.patch(f"{REQUESTS}.post", side_effect=post):
+            order.set_delivery_line(self.carrier, 10.0)
         self.assertEqual(order.packlink_pro_service_selected_id, 2)
+        self.assertEqual(order.packlink_pro_service_selected, "Cheap")
         self.assertTrue(order.packlink_pro_customs_required)
 
     def test_rate_shipment_no_service(self):
@@ -310,6 +327,7 @@ class TestDeliveryPacklink(TransactionCase):
         """No customs invoice when the service does not require customs and
         origin and destination share a customs union."""
         order = self._create_order(self.customer_us)
+        order.packlink_pro_customs_required = False
         _result, calls = self._send(order, customs_union=True)
         self.assertFalse(
             any(url.endswith("/customs-invoices") for _m, url, _d in calls)
@@ -348,6 +366,113 @@ class TestDeliveryPacklink(TransactionCase):
         self.assertEqual(
             draft["packages"][0]["length"], self.carrier.packlink_pro_kit_length
         )
+
+    def _create_kit(self, weight):
+        component = self.env["product.product"].create(
+            {"name": "Component", "type": "consu", "weight": 0.2}
+        )
+        kit = self.env["product.product"].create(
+            {"name": "Kit", "type": "consu", "list_price": 300.0, "weight": weight}
+        )
+        self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": kit.product_tmpl_id.id,
+                "type": "phantom",
+                "bom_line_ids": [
+                    (0, 0, {"product_id": component.id, "product_qty": 3})
+                ],
+            }
+        )
+        return kit
+
+    def test_package_weight_kits(self):
+        if "is_kits" not in self.env["product.product"]._fields:
+            self.skipTest("Kits require the mrp module")
+        carrier = self.carrier
+        # Kit heavier than its box: the real weight of the kit product is used,
+        # not the weight of its components (3 x 0.2)
+        order = self._create_order(self.customer_us, product=self._create_kit(3.0))
+        self.assertEqual(carrier._prepare_order_package(order), (30, 27, 14, 3.0))
+        # Two light kits and an accessory: boxes are stacked and the volumetric
+        # weight (30 x 54 x 14 / 5000 = 4.536) is greater than 2 x 1.7 + 0.17
+        accessory = self.env["product.product"].create(
+            {"name": "Display", "type": "consu", "weight": 0.17}
+        )
+        order = self._create_order(self.customer_us, product=self._create_kit(1.7))
+        order.order_line.filtered(lambda line: not line.is_delivery).product_uom_qty = 2
+        order.order_line = [(0, 0, {"product_id": accessory.id, "product_uom_qty": 1})]
+        self.assertEqual(carrier._prepare_order_package(order), (30, 54, 14, 4.536))
+
+    def test_same_weight_for_rate_and_shipment(self):
+        order = self._create_order(self.customer_us)
+        order.order_line.filtered(lambda line: not line.is_delivery).product_uom_qty = 3
+        calls = []
+        post, _get = self._api_mock(calls)
+        with mock.patch(f"{REQUESTS}.post", side_effect=post):
+            self.carrier.packlink_pro_rate_shipment(order)
+        rate_weight = calls[0][2]["packages"][0]["weight"]
+        _result, calls = self._send(order)
+        draft = next(data for method, url, data in calls if url.endswith("/shipments"))
+        self.assertEqual(rate_weight, 4.5)
+        self.assertEqual(draft["packages"][0]["weight"], rate_weight)
+        self.assertEqual(order.picking_ids.packlink_pro_weight, rate_weight)
+        self.assertEqual(order.packlink_pro_weight, rate_weight)
+
+    def test_declared_values_with_discounts(self):
+        """Declared values exclude shipping, include line discounts and spread
+        the discount lines over the shipped products."""
+        other = self.env["product.product"].create(
+            {"name": "Keypad", "type": "consu", "list_price": 50.0, "weight": 0.1}
+        )
+        discount_product = self.env["product.product"].create(
+            {"name": "Coupon", "type": "service", "list_price": 0.0}
+        )
+        order = self._create_order(self.customer_us)
+        order.order_line.filtered(lambda line: not line.is_delivery).write(
+            {
+                "product_uom_qty": 2,
+                "price_unit": 100.0,
+                "discount": 10.0,
+                "tax_id": False,
+            }
+        )
+        order.order_line = [
+            (0, 0, {"product_id": other.id, "price_unit": 50.0, "tax_id": False}),
+            (
+                0,
+                0,
+                {
+                    "product_id": discount_product.id,
+                    "price_unit": -23.0,
+                    "tax_id": False,
+                },
+            ),
+        ]
+        order.order_line.filtered("is_delivery").write(
+            {"price_unit": 20.0, "tax_id": False}
+        )
+        carrier = self.carrier
+        # 2 x 90 + 50 = 230 - 23 of coupon (10%) = 207, shipping not included
+        self.assertEqual(carrier._packlink_content_value(order), 207.0)
+        self.assertEqual(carrier._packlink_shipping_cost(order), 20.0)
+        items = carrier._packlink_customs_items(order, 1.0)
+        values = {item["description"]: item["item_value"]["value"] for item in items}
+        self.assertEqual(values, {"Synth Kit": 81.0, "Keypad": 45.0})
+        self.assertNotIn("Coupon", values)
+        draft = carrier._prepare_vals_create_draft(order, order.picking_ids, 1.0)
+        self.assertEqual(draft["contentvalue"], 207.0)
+
+    def test_free_item_customs_value(self):
+        """A free item is declared at its price with no commercial value."""
+        order = self._create_order(self.customer_us)
+        order.order_line.filtered(lambda line: not line.is_delivery).write(
+            {"price_unit": 80.0, "discount": 100.0}
+        )
+        carrier = self.carrier
+        self.assertEqual(carrier._packlink_content_value(order), 0.0)
+        items = carrier._packlink_customs_items(order, 1.0)
+        self.assertEqual(items[0]["item_value"]["value"], 80.0)
+        self.assertEqual(items[0]["description"], "Synth Kit - No commercial value")
 
     def test_get_label_and_customs(self):
         order = self._create_order(self.customer_us)
