@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    New shop home focused on the V5.1 hardware (HANDOFF section 4), as a
+    separate page. Same markup as the s_zyn_* snippets (views/snippets), copied
+    inline so the page is edited from the website builder without changing the
+    snippets. Unpublished and not indexed until the team decides to use it.
+-->
+<template id="page_home_hardware_view" name="Home hardware">
+    <t t-set="additional_title" t-valuef="Zynthian V5.1 hardware"/>
+    <t t-call="website.layout">
+        <div id="wrap" class="oe_structure">
+
+        <!-- 4.1 Hero -->
+            <section class="s_zyn_hero o_zyn_section o_cc o_cc1 pt96 pb96" data-snippet="s_zyn_hero" data-name="Zynthian Hero">
+                <div class="container">
+                    <div class="row align-items-center g-5">
+                        <div class="col-lg-6">
+                            <p class="o_zyn_kicker h6">Zynthian V5.1 hardware</p>
+                            <h1 class="o_zyn_display">Built like an instrument, not like a gadget.</h1>
+                            <p class="lead">Sand-blasted, black anodized aluminium case. Machined aluminium knobs. A solid thermal block instead of a fan. And every part designed to work with the software it runs.</p>
+                            <p class="o_zyn_buttons">
+                                <a href="#buy" class="btn btn-primary">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383">395 €</span></a>
+                                <a href="#action" class="btn btn-outline-primary">See it in action</a>
+                            </p>
+                        </div>
+                        <div class="col-lg-6">
+                            <img src="/theme_zynthian/static/src/img/home/v51_front_perspective.jpg" width="1280" height="850" loading="eager" fetchpriority="high" class="img img-fluid w-100 h-auto"
+                                alt="Zynthian V5.1 seen in front perspective, with the launcher on the display and the RGB buttons lit"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.2 Hardware figures -->
+            <section class="s_zyn_figures o_zyn_section o_cc o_cc1 bg-o-color-3 pt32 pb32" data-snippet="s_zyn_figures" data-name="Zynthian Hardware Figures">
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-12 col-sm-6 col-md-4 col-xl-2 o_zyn_figure">
+                            <strong class="o_zyn_figure_value">0</strong>
+                            <span class="o_zyn_figure_label">fans, 0 vents</span>
+                            <span>Sealed and silent</span>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-xl-2 o_zyn_figure">
+                            <strong class="o_zyn_figure_value">5″</strong>
+                            <span class="o_zyn_figure_label">multi-touch display</span>
+                            <span>800×480, 5-point capacitive</span>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-xl-2 o_zyn_figure">
+                            <strong class="o_zyn_figure_value">20</strong>
+                            <span class="o_zyn_figure_label">RGB buttons</span>
+                            <span>Silicone, LED feedback</span>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-xl-2 o_zyn_figure">
+                            <strong class="o_zyn_figure_value">4</strong>
+                            <span class="o_zyn_figure_label">rotary encoders</span>
+                            <span>Machined aluminium knobs</span>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-xl-2 o_zyn_figure">
+                            <strong class="o_zyn_figure_value">2+2</strong>
+                            <span class="o_zyn_figure_label">balanced audio I/O</span>
+                            <span>Burr-Brown DAC &amp; ADC</span>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-xl-2 o_zyn_figure">
+                            <strong class="o_zyn_figure_value">3</strong>
+                            <span class="o_zyn_figure_label">MIDI DIN ports</span>
+                            <span>IN, OUT and THRU</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.3 Materials -->
+            <section class="s_zyn_materials o_zyn_section o_cc o_cc5 pt104 pb104" data-snippet="s_zyn_materials" data-name="Zynthian Materials">
+                <div class="container">
+                    <div class="row g-5">
+                        <div class="col-lg-6">
+                            <p class="o_zyn_kicker h6">Materials</p>
+                            <h2>Solid aluminium, inside and out</h2>
+                            <p>The V5.1 lives in a sand-blasted, black anodized aluminium case, with machined aluminium knobs and a silicone keypad. The display sits flush with the case. It feels solid in your hands, it survives the road and it still looks good years later.</p>
+                            <blockquote class="o_zyn_quote">
+                                <p>“Like the body of a good guitar: you feel the quality the moment you pick it up, and it gets better with the years.”</p>
+                            </blockquote>
+                        </div>
+                        <div class="col-lg-6">
+                            <h3 class="o_zyn_subtitle">One case, four jobs</h3>
+                            <div class="row g-0 o_zyn_grid_cells">
+                                <div class="col-md-6 o_zyn_cell">
+                                    <p class="o_zyn_step">01</p>
+                                    <h4>Protection</h4>
+                                    <p>A solid shell for the delicate electronics inside, ready for the road.</p>
+                                </div>
+                                <div class="col-md-6 o_zyn_cell">
+                                    <p class="o_zyn_step">02</p>
+                                    <h4>Heat sink</h4>
+                                    <p>The whole case dissipates the heat carried by the thermal block.</p>
+                                </div>
+                                <div class="col-md-6 o_zyn_cell">
+                                    <p class="o_zyn_step">03</p>
+                                    <h4>Shield</h4>
+                                    <p>Metal is a good electromagnetic shield, keeping electronic noise away from your audio.</p>
+                                </div>
+                                <div class="col-md-6 o_zyn_cell">
+                                    <p class="o_zyn_step">04</p>
+                                    <h4>Good looks</h4>
+                                    <p>Sand-blasted, black anodized finish. An instrument you want on your stage.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.4 Thermal block -->
+            <section class="s_zyn_thermal o_zyn_section o_cc o_cc1 pt104 pb104" data-snippet="s_zyn_thermal" data-name="Zynthian Thermal Block">
+                <div class="container">
+                    <div class="row g-5 align-items-end">
+                        <div class="col-lg-7">
+                            <p class="o_zyn_kicker h6">Thermal block</p>
+                            <h2 class="o_zyn_title_xl">A hot device with a cool brain.</h2>
+                            <p class="o_zyn_text_xl mb-0">A solid aluminium bridge carries the heat from the CPU straight into the case, and the whole case becomes one huge heat sink. No fan. Nothing spinning. Nothing to hear.</p>
+                        </div>
+                        <div class="col-lg-5">
+                            <p class="lead mb-0">Think of a cast-iron radiator versus a desk fan. One has no moving parts, never makes a sound and never wears out. The other hums, rattles and collects dust. The V5.1 is the radiator.</p>
+                        </div>
+                    </div>
+                    <div class="row mt-5">
+                        <div class="col-12">
+                            <img src="/theme_zynthian/static/src/img/home/v51_thermal_block.jpg" width="1920" height="1061" loading="lazy" class="img img-fluid w-100 h-auto"
+                                alt="Render of the aluminium thermal block between the Raspberry Pi 5 and the case"/>
+                        </div>
+                    </div>
+                    <div class="row g-0 mt-5 o_zyn_heat_path">
+                        <div class="col-lg-4 o_zyn_heat_step">
+                            <p class="o_zyn_step">01</p>
+                            <h3>CPU</h3>
+                            <p>The Raspberry Pi 5 runs at full speed for more synths, effects and 96 kHz audio.</p>
+                        </div>
+                        <div class="col-lg-4 o_zyn_heat_step">
+                            <p class="o_zyn_step">02</p>
+                            <h3>Aluminium thermal bridge</h3>
+                            <p>A solid block conducts the heat away. No paste-and-pray mini heat sink.</p>
+                        </div>
+                        <div class="col-lg-4 o_zyn_heat_step">
+                            <p class="o_zyn_step">03</p>
+                            <h3>The whole case</h3>
+                            <p>The anodized case spreads and releases the heat. It is the heat sink.</p>
+                        </div>
+                    </div>
+                    <div class="row g-4 mt-4">
+                        <div class="col-md-6 col-lg-3 o_zyn_feature">
+                            <h3>Silent</h3>
+                            <p>No fan noise bleeding into your mics, your recordings or a quiet room.</p>
+                        </div>
+                        <div class="col-md-6 col-lg-3 o_zyn_feature">
+                            <h3>No vibration</h3>
+                            <p>Nothing spinning inside: no hum, no rattle, nothing to wear out on the road.</p>
+                        </div>
+                        <div class="col-md-6 col-lg-3 o_zyn_feature">
+                            <h3>No dust</h3>
+                            <p>No air pulled through the electronics, so nothing builds up inside over the years.</p>
+                        </div>
+                        <div class="col-md-6 col-lg-3 o_zyn_feature">
+                            <h3>Full power</h3>
+                            <p>The CPU stays cool and never throttles, even with heavy patches at 96 kHz and 6 ms latency.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.5 See it in action -->
+            <section id="action" data-anchor="true" class="s_zyn_videos o_zyn_section o_cc o_cc1 bg-o-color-3 pt104 pb104" data-snippet="s_zyn_videos" data-name="Zynthian Videos">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <p class="o_zyn_kicker h6">Videos</p>
+                            <h2>See it in action</h2>
+                            <p>From the parts on the bench to a finished instrument on stage.</p>
+                        </div>
+                    </div>
+                    <div class="row g-4 mt-2">
+                        <div class="col-lg-8">
+                            <!-- Main video: an "Embed Code" block, so it can be replaced from the builder (Edit code) -->
+                            <div class="s_embed_code o_zyn_video_main" data-snippet="s_embed_code" data-name="Embed Code">
+                                <template class="s_embed_code_saved">
+                                    <video controls="controls" preload="none" playsinline="playsinline" class="w-100 h-auto d-block" poster="/theme_zynthian/static/src/img/home/v5_video_poster.jpg" aria-label="A journey through the V5 internals"><source src="https://blog.zynthian.org/wp-content/uploads/2023/09/introducing_Zynthian_V5_final_HQ.mp4" type="video/mp4"/></video>
+                                </template>
+                                <div class="s_embed_code_embedded o_not_editable">
+                                    <video controls="controls" preload="none" playsinline="playsinline" class="w-100 h-auto d-block" poster="/theme_zynthian/static/src/img/home/v5_video_poster.jpg" aria-label="A journey through the V5 internals"><source src="https://blog.zynthian.org/wp-content/uploads/2023/09/introducing_Zynthian_V5_final_HQ.mp4" type="video/mp4"/></video>
+                                </div>
+                            </div>
+                            <h3 class="o_zyn_video_title">A journey through the V5 internals</h3>
+                            <p>Case, boards and thermal block, piece by piece.</p>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="row g-3 align-items-center o_zyn_video_item">
+                                <div class="col-6 col-lg-5">
+                                    <div class="media_iframe_video" data-oe-expression="//www.youtube.com/embed/dtdIqBiWdjk?rel=0&amp;autoplay=0">
+                                        <div class="css_editable_mode_display"></div>
+                                        <div class="media_iframe_video_size"></div>
+                                        <iframe src="//www.youtube.com/embed/dtdIqBiWdjk?rel=0&amp;autoplay=0" loading="lazy" frameborder="0" allowfullscreen="allowfullscreen" title="Assembling tutorial &amp; demo"></iframe>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-7">
+                                    <h3 class="o_zyn_video_item_title">Assembling tutorial &amp; demo</h3>
+                                    <p class="o_zyn_video_source">YouTube · Floyd Steinberg</p>
+                                </div>
+                            </div>
+                            <div class="row g-3 align-items-center o_zyn_video_item">
+                                <div class="col-6 col-lg-5">
+                                    <div class="media_iframe_video" data-oe-expression="//www.youtube.com/embed/4wJpog5Z5qQ?rel=0&amp;autoplay=0">
+                                        <div class="css_editable_mode_display"></div>
+                                        <div class="media_iframe_video_size"></div>
+                                        <iframe src="//www.youtube.com/embed/4wJpog5Z5qQ?rel=0&amp;autoplay=0" loading="lazy" frameborder="0" allowfullscreen="allowfullscreen" title="Groovebox demo"></iframe>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-7">
+                                    <h3 class="o_zyn_video_item_title">Groovebox demo</h3>
+                                    <p class="o_zyn_video_source">YouTube · Floyd Steinberg</p>
+                                </div>
+                            </div>
+                            <div class="row g-3 align-items-center o_zyn_video_item">
+                                <div class="col-6 col-lg-5">
+                                    <div class="media_iframe_video" data-oe-expression="//www.youtube.com/embed/QPQT5gviZbo?rel=0&amp;autoplay=0">
+                                        <div class="css_editable_mode_display"></div>
+                                        <div class="media_iframe_video_size"></div>
+                                        <iframe src="//www.youtube.com/embed/QPQT5gviZbo?rel=0&amp;autoplay=0" loading="lazy" frameborder="0" allowfullscreen="allowfullscreen" title="Audio looper demo"></iframe>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-7">
+                                    <h3 class="o_zyn_video_item_title">Audio looper demo</h3>
+                                    <p class="o_zyn_video_source">YouTube · Floyd Steinberg</p>
+                                </div>
+                            </div>
+                            <p class="mt-4 mb-0">
+                                <a href="https://www.youtube.com/channel/UCc9Tv__HdwQjPjKUd5mIhaw" target="_blank" class="btn btn-outline-primary">More on YouTube</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.6 Built to stay with you -->
+            <section class="s_zyn_lasting o_zyn_section o_cc o_cc5 pt96 pb96" data-snippet="s_zyn_lasting" data-name="Zynthian Built to Last">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h2 class="o_zyn_title_xl">Built to stay with you</h2>
+                            <p class="o_zyn_text_xl">The V5.1 is built to be repaired, upgraded and carried from gig to gig.</p>
+                        </div>
+                    </div>
+                    <div class="row g-4 mt-2">
+                        <div class="col-lg-4 o_zyn_feature">
+                            <h3>Stage-proof</h3>
+                            <p>All-metal build, 9 to 48 V power input and a VESA mount to attach it to keyboard and mic stands.</p>
+                        </div>
+                        <div class="col-lg-4 o_zyn_feature">
+                            <h3>Repairable</h3>
+                            <p>Every single component is available separately. A broken part is a spare, not a new instrument.</p>
+                        </div>
+                        <div class="col-lg-4 o_zyn_feature">
+                            <h3>Upgradeable</h3>
+                            <p>Keep the case and the parts that still work. The V5 upgrade kit brings earlier units up to date.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.7 Buy block -->
+            <t t-set="zyn_kit" t-value="request.env['product.template'].sudo().browse(383).exists() if request else None"/>
+            <t t-set="zyn_ptavs" t-value="zyn_kit and zyn_kit.attribute_line_ids.filtered(lambda l: (l.attribute_id.name or '').strip().lower() == 'assembly').product_template_value_ids"/>
+            <t t-set="zyn_ptav_kit" t-value="zyn_ptavs and zyn_ptavs.filtered(lambda v: (v.name or '').strip().lower() == 'diy kit')[:1]"/>
+            <t t-set="zyn_ptav_assembly" t-value="zyn_ptavs and zyn_ptavs.filtered(lambda v: (v.name or '').strip().lower() == 'assembly &amp; testing service')[:1]"/>
+            <t t-set="zyn_info" t-value="request.env['website']._zyn_buy_block_info_for_request(zyn_kit) if request and zyn_kit else {}"/>
+            <t t-set="zyn_base" t-value="zyn_info.get('kit_price', 395.0)"/>
+            <t t-set="zyn_extra" t-value="zyn_info.get('assembly_extra') or 0.0"/>
+            <section id="buy" data-anchor="true" class="s_zyn_buy o_zyn_section o_cc o_cc1 pt104 pb104" data-snippet="s_zyn_buy" data-name="Zynthian Buy Block">
+                <div class="container">
+                    <div class="row g-5">
+                        <div class="col-lg-6">
+                            <p class="o_zyn_kicker h6">KIT v5.1</p>
+                            <h2>Get your Zynthian</h2>
+                            <p t-if="zyn_ptav_assembly">Build it yourself and see how every part fits together, or add our assembly service and receive it tested and ready to play.</p>
+                            <p t-else="">Build it yourself and see how every part fits together.</p>
+                            <img src="/theme_zynthian/static/src/img/home/v51_exploded_leds.jpg" width="1280" height="1442" loading="lazy" class="img img-fluid w-100 h-auto"
+                                alt="Exploded render of the Zynthian V5.1 kit parts, with the button LEDs on"/>
+                            <p class="mt-3"><a href="https://wiki.zynthian.org/index.php/Assembling_Zynthian_Kit_V5.1" target="_blank" class="fw-bold">Assembling instructions →</a></p>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="o_zyn_buy_card" t-att-data-product-template-id="zyn_kit.id if zyn_kit else 383">
+                                <h3 class="o_zyn_buy_title">Zynthian V5.1</h3>
+                                <div class="o_zyn_buy_options o_not_editable" role="group" t-att-aria-label="'Choose how you get it' if zyn_ptav_assembly else 'Kit'" contenteditable="false">
+                                    <button type="button" class="o_zyn_buy_option active" aria-pressed="true"
+                                        data-zyn-option="kit" data-zyn-extra="0" t-att-data-attribute-value-id="zyn_ptav_kit.product_attribute_value_id.id if zyn_ptav_kit else None">
+                                        <span class="o_zyn_buy_option_text">
+                                            <strong>DIY kit · I’ll build it</strong>
+                                            <span>Straightforward assembly</span>
+                                        </span>
+                                        <span class="o_zyn_buy_option_price" t-out="zyn_info.get('kit_price_fmt') or '%.2f €' % zyn_base">395.00 €</span>
+                                    </button>
+                                    <button t-if="zyn_ptav_assembly" type="button" class="o_zyn_buy_option" aria-pressed="false"
+                                        data-zyn-option="assembly" t-att-data-zyn-extra="zyn_extra" t-att-data-attribute-value-id="zyn_ptav_assembly.product_attribute_value_id.id if zyn_ptav_assembly else None">
+                                        <span class="o_zyn_buy_option_text">
+                                            <strong>+ Assembly &amp; testing service</strong>
+                                            <span>We build and test it, ready to play</span>
+                                        </span>
+                                        <span class="o_zyn_buy_option_price" t-out="zyn_info.get('assembly_extra_fmt') or '+%.2f €' % zyn_extra">+145.00 €</span>
+                                    </button>
+                                </div>
+                                <ul class="o_zyn_buy_includes">
+                                    <li data-zyn-show="kit">All the parts to build a complete V5.1</li>
+                                    <li data-zyn-show="kit">Step-by-step assembling instructions</li>
+                                    <li t-if="zyn_ptav_assembly" data-zyn-show="assembly" class="d-none">Assembled, flashed and tested by us</li>
+                                    <li t-if="zyn_ptav_assembly" data-zyn-show="assembly" class="d-none">Plug in and play the day it arrives</li>
+                                    <li>Case, main board, control board, 5″ display, thermal block, knobs, wiring and screws</li>
+                                    <li>Options: power supply (+15 €) and Raspberry Pi 5 (from +115 €)</li>
+                                </ul>
+                                <div class="o_zyn_buy_total_row">
+                                    <span>Total</span>
+                                    <span class="o_zyn_buy_total" t-att-data-zyn-base="zyn_base" t-out="zyn_info.get('kit_price_fmt') or '%.2f €' % zyn_base">395.00 €</span>
+                                </div>
+                                <p class="o_zyn_buy_tax">
+                                    <span class="o_zyn_buy_tax_rate" t-out="zyn_info.get('tax_note') or 'VAT included'">VAT included</span><br/>
+                                    Taxes are calculated based on the shipping country.
+                                </p>
+                                <a href="/shop/zynthian-v5-1-kit-383" t-att-href="zyn_kit.website_url if zyn_kit else None" class="btn btn-primary w-100 o_zyn_buy_cta">Add to cart</a>
+                                <p class="o_zyn_buy_note mb-0">
+                                    Worldwide shipping · <a href="#faq">Shipping &amp; duties</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.8 Complete your rig -->
+            <t t-set="zyn_filter" t-value="request and request.env.ref('website_product_snippets_ucs.dynamic_filter_newest_products_template', raise_if_not_found=False)"/>
+            <t t-set="zyn_showroom" t-value="request and request.env['product.public.category'].sudo().search([('name', '=', 'Showroom')], limit=1)"/>
+            <section class="s_dynamic_snippet_products_template s_product_template_add_to_cart s_zyn_rig o_zyn_section o_cc o_cc1 bg-o-color-3 s_dynamic s_dynamic_empty pt96 pb96"
+                data-snippet="s_dynamic_snippet_products_template" data-name="Zynthian Complete your Rig"
+                data-custom-template-data="{}"
+                t-att-data-filter-id="zyn_filter and zyn_filter.id"
+                data-template-key="website_product_snippets_ucs.dynamic_filter_template_product_template_add_to_cart"
+                data-number-of-records="16"
+                t-att-data-product-category-id="zyn_showroom.id if zyn_showroom else 'all'"
+                data-carousel-interval="5000">
+                <div class="container">
+                    <div class="row s_nb_column_fixed">
+                        <section class="s_dynamic_snippet_title oe_unremovable oe_unmovable d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 pb-4">
+                            <div>
+                                <h2 class="mb-0">Complete your rig</h2>
+                            </div>
+                            <div>
+                                <a href="/shop/category/all-10" class="btn btn-primary">All parts &amp; accessories</a>
+                            </div>
+                        </section>
+                        <section class="s_dynamic_snippet_content oe_unremovable oe_unmovable o_not_editable col">
+                            <div class="css_non_editable_mode_hidden">
+                                <div class="missing_option_warning alert alert-info fade show d-none d-print-none rounded-0">
+                                    Your Dynamic Snippet will be displayed here... This message is displayed because you did not provide both a filter and a template to use.<br/>
+                                </div>
+                            </div>
+                            <div class="dynamic_snippet_template"/>
+                        </section>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.9 FAQ -->
+            <t t-set="zyn_kit" t-value="request.env['product.template'].sudo().browse(383).exists() if request else None"/>
+            <t t-set="zyn_ptav_assembly" t-value="zyn_kit and zyn_kit.attribute_line_ids.filtered(lambda l: (l.attribute_id.name or '').strip().lower() == 'assembly').product_template_value_ids.filtered(lambda v: (v.name or '').strip().lower() == 'assembly &amp; testing service')[:1]"/>
+            <section id="faq" data-anchor="true" class="s_zyn_faq o_zyn_section o_cc o_cc1 pt96 pb96" data-snippet="s_zyn_faq" data-name="Zynthian FAQ">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-9">
+                            <h2>Before you order</h2>
+                            <!-- Standard "Accordion" snippet: questions can be added, removed and edited from the builder -->
+                            <div class="s_accordion" data-snippet="s_accordion" data-name="Accordion">
+                                <div id="zyn_faq_accordion" class="accordion accordion-flush">
+                                <div class="accordion-item position-relative z-1" data-name="Accordion Item">
+                                    <button type="button" id="zyn_faq_button_1" class="accordion-header accordion-button justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_1" aria-controls="zyn_faq_tab_1" data-bs-toggle="collapse" aria-expanded="true"><span class="flex-grow-1">How long until it ships?</span></button>
+                                    <div id="zyn_faq_tab_1" class="accordion-collapse collapse show" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_1">
+                                        <div class="accordion-body">
+                                            <p>Kits are prepared to order and usually ship in 7–14 days. You’ll get the tracking number by email as soon as it leaves.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item position-relative z-1" data-name="Accordion Item">
+                                    <button type="button" id="zyn_faq_button_2" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_2" aria-controls="zyn_faq_tab_2" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">Do I pay import duties?</span></button>
+                                    <div id="zyn_faq_tab_2" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_2">
+                                        <div class="accordion-body">
+                                            <p>Inside the EU, no. Orders to the USA and other countries ship DAP: duties and taxes are paid by the customer on delivery.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div t-if="zyn_ptav_assembly" class="accordion-item position-relative z-1" data-name="Accordion Item">
+                                    <button type="button" id="zyn_faq_button_3" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_3" aria-controls="zyn_faq_tab_3" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">Kit or assembly service: which one is for me?</span></button>
+                                    <div id="zyn_faq_tab_3" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_3">
+                                        <div class="accordion-body">
+                                            <p>If you enjoy building things, the kit is a straightforward and rewarding process. If you just want to play, add the assembly service and we’ll test it before it ships.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item position-relative z-1" data-name="Accordion Item">
+                                    <button type="button" id="zyn_faq_button_4" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_4" aria-controls="zyn_faq_tab_4" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">Does it get hot?</span></button>
+                                    <div id="zyn_faq_tab_4" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_4">
+                                        <div class="accordion-body">
+                                            <p>The case gets warm to the touch when working hard: that is the thermal block doing its job, moving the heat away from the CPU.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item position-relative z-1" data-name="Accordion Item">
+                                    <button type="button" id="zyn_faq_button_5" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_5" aria-controls="zyn_faq_tab_5" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">What else do I need?</span></button>
+                                    <div id="zyn_faq_tab_5" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_5">
+                                        <div class="accordion-body">
+                                            <p>A microSD card and a CR2032 battery, which are not included. The power supply and the Raspberry Pi 5 can be added as options when you order.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- 4.10 Project link -->
+            <section class="s_zyn_project o_zyn_section o_cc o_cc5 pt72 pb72" data-snippet="s_zyn_project" data-name="Zynthian Project Link">
+                <div class="container">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-8">
+                            <p class="o_zyn_text_xl mb-0">Want to know everything it can play? Instruments, effects and production tools are on the project site.</p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end">
+                            <a href="https://zynthian.org" class="btn btn-outline-secondary">Discover Zynthian</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </t>
+</template>
+
+<record id="page_home_hardware" model="theme.website.page">
+    <field name="view_id" ref="page_home_hardware_view"/>
+    <field name="url">/home-hardware</field>
+    <field name="is_published" eval="False"/>
+    <field name="website_indexed" eval="False"/>
+    <!-- SEO (copied to the website page only while its own fields are empty) -->
+    <field name="website_meta_title">Zynthian V5.1 Kit – Fanless Aluminium Music Instrument</field>
+    <field name="website_meta_description">Build the Zynthian V5.1: sand-blasted aluminium case, fanless thermal block and Raspberry Pi 5 power. An open-source synth, effects unit and groovebox.</field>
+    <field name="website_meta_keywords">Zynthian V5.1, Zynthian kit, open source synthesizer, Raspberry Pi 5 synthesizer, DIY synth kit, fanless, groovebox</field>
+    <field name="website_meta_og_img">/theme_zynthian/static/src/img/home/og_v51_kit.jpg</field>
+</record>
+
+</odoo>

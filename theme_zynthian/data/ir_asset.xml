@@ -19,4 +19,16 @@
     <path>theme_zynthian/static/src/scss/theme.scss</path>
 </asset>
 
+<asset id="theme_zynthian.home_scss" name="Zynthian home snippets SCSS">
+    <field name="key">theme_zynthian.home_scss</field>
+    <bundle>web.assets_frontend</bundle>
+    <path>theme_zynthian/static/src/scss/home.scss</path>
+</asset>
+
+<asset id="theme_zynthian.s_zyn_buy_js" name="Zynthian buy block JS">
+    <field name="key">theme_zynthian.s_zyn_buy_js</field>
+    <bundle>web.assets_frontend</bundle>
+    <path>theme_zynthian/static/src/js/s_zyn_buy.js</path>
+</asset>
+
 </odoo>
