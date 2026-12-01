@@ -15,6 +15,21 @@ class DeliveryCarrier(models.Model):
     _inherit = ["delivery.carrier"]
 
     @api.model
+    def _sendcloud_country_price(self, country):
+        """Preu d'un mètode d'enviament per a un país de la resposta de Sendcloud.
+
+        Fa servir ``price`` si hi és (encara que sigui 0). Si és ``None``, el
+        calcula com la suma de ``price_breakdown`` (etiqueta i recàrrecs: és
+        com Sendcloud calcula ``price``). Si no hi ha cap de les dues, 0.0.
+        """
+        price = country.get("price")
+        if price is not None:
+            return float(price)
+        return float(
+            sum((item.get("value") or 0.0) for item in country.get("price_breakdown") or [])
+        )
+
+    @api.model
     def _sendcloud_create_update_shipping_methods(
         self, shipping_methods, company_id, is_return=False
     ):
@@ -73,7 +88,7 @@ class DeliveryCarrier(models.Model):
                         "iso_3": country.get("iso_3"),
                         "from_iso_2": country.get("from_iso_2"),
                         "from_iso_3": country.get("from_iso_3"),
-                        "price": country["price"] if country["price"] is not None or 0 else country["price_breakdown"][0]["value"],
+                        "price": self._sendcloud_country_price(country),
                         "method_code": method.get("id"),
                         "sendcloud_is_return": is_return,
                         "company_id": company_id,
@@ -118,8 +133,7 @@ class DeliveryCarrier(models.Model):
                     "iso_3": country.get("iso_3"),
                     "from_iso_2": country.get("from_iso_2"),
                     "from_iso_3": country.get("from_iso_3"),
-                    "price": country["price"] if country["price"] is not None or 0 else country["price_breakdown"][0][
-                        "value"],
+                    "price": self._sendcloud_country_price(country),
                     "method_code": carrier.get("id"),
                     "sendcloud_is_return": is_return,
                     "company_id": company_id,
