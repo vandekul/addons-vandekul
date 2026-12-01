@@ -607,6 +607,42 @@ footer#bottom {
     }
 }
 
+// Quantity selector (product page, "Configure your product" dialog, cart):
+// the theme's wide button padding and letter-spacing left no room for the
+// number input (it was ~2px wide).
+.css_quantity {
+    flex-wrap: nowrap;
+    width: auto;
+
+    > .btn {
+        flex: 0 0 auto;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        padding: .5rem .75rem;
+        letter-spacing: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    > .form-control.quantity {
+        flex: 0 0 auto;
+        width: 4rem;
+        min-width: 4rem;
+        padding-left: .25rem;
+        padding-right: .25rem;
+        // no browser spinner: the -/+ buttons already do it
+        -moz-appearance: textfield;
+        appearance: textfield;
+
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    }
+}
+
 // Ribbons: square like the rest of the theme
 .o_ribbons,
 .o_ribbon {
