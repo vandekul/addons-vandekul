@@ -18,7 +18,7 @@
                     <h1 class="o_zyn_display">Built like an instrument, not like a gadget.</h1>
                     <p class="lead">Sand-blasted, black anodized aluminium case. Machined aluminium knobs. A solid thermal block instead of a fan. And every part designed to work with the software it runs.</p>
                     <p class="o_zyn_buttons">
-                        <a href="#buy" class="btn btn-primary">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383">395 €</span></a>
+                        <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383">395 €</span></a>
                         <a href="#action" class="btn btn-outline-primary">See it in action</a>
                     </p>
                 </div>
@@ -419,6 +419,14 @@
                             <div id="zyn_faq_tab_2" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_2">
                                 <div class="accordion-body">
                                     <p>Inside the EU, no. Orders to the USA and other countries ship DAP: duties and taxes are paid by the customer on delivery.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item position-relative z-1" data-name="Accordion Item">
+                            <button type="button" id="zyn_faq_button_6" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_6" aria-controls="zyn_faq_tab_6" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">How much will I pay on delivery in the US?</span></button>
+                            <div id="zyn_faq_tab_6" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_6">
+                                <div class="accordion-body">
+                                    <p>Around 13–15% of the order value: a 10% import duty, the US Customs fee and the carrier's handling fee. <a href="/shipping-to-the-us">See how it works</a>.</p>
                                 </div>
                             </div>
                         </div>

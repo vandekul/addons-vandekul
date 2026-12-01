@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    Product page (website_sale.product) with the Zynthian look:
+    - gallery on the left, the buy box as a bordered card on the right
+      (category kicker, name, short text, options, total + VAT note,
+      black "Add to cart" button and square wishlist button);
+    - "Complete your rig": the alternative products block of website_sale,
+      in a grey section with a title.
+
+    The extra sections of the V5.1 kit (what's in the box, build video and
+    guides, technical specifications) are snippets of the "Zynthian" group
+    dropped in the description of that product (website_description), so
+    the other products only show the first section and the rig.
+-->
+<template id="product" inherit_id="website_sale.product" name="Zynthian Product Page" priority="30">
+    <xpath expr="//section[@id='product_detail']" position="attributes">
+        <attribute name="t-attf-class" add="o_zyn_product" separator=" "/>
+    </xpath>
+
+    <xpath expr="//div[@id='product_details']" position="attributes">
+        <attribute name="t-attf-class" add="o_zyn_product_card" separator=" "/>
+    </xpath>
+
+    <!-- Kicker: the product's eCommerce category (the most specific one; not "All" nor the
+         "Showroom" category used to pick the products of "Complete your rig") -->
+    <xpath expr="//div[@id='product_details']/h1[@itemprop='name']" position="before">
+        <t t-set="zyn_categ" t-value="product.public_categ_ids.filtered(lambda c: (c.name or '').strip().lower() not in ('all', 'showroom')).sorted(lambda c: -len(c.parent_path or ''))[:1]"/>
+        <p t-if="zyn_categ" class="o_zyn_kicker o_zyn_product_kicker h6" t-out="zyn_categ.name"/>
+    </xpath>
+
+    <xpath expr="//div[@id='product_details']/div[@t-field='product.description_ecommerce']" position="attributes">
+        <attribute name="class" add="o_zyn_product_subtitle" separator=" "/>
+    </xpath>
+
+    <!-- Notes of the selected options (product.template.attribute.value "Product Page
+         Note"), refreshed by s_zyn_product.js on every change of the options -->
+    <!-- Total (price) under the options, as in the home buy block -->
+    <xpath expr="//t[@t-placeholder='select']" position="after">
+        <t t-set="zyn_notes" t-value="combination_info.get('zyn_option_notes') or []"/>
+        <ul t-attf-class="o_zyn_product_notes #{'' if zyn_notes else 'd-none'}">
+            <li t-foreach="zyn_notes" t-as="zyn_note" t-out="zyn_note"/>
+        </ul>
+        <div class="o_zyn_product_total">
+            <span class="o_zyn_product_total_label">Total</span>
+        </div>
+    </xpath>
+    <xpath expr="//div[hasclass('o_zyn_product_total')]" position="inside">
+        <xpath expr="//div[hasclass('js_main_product')]/div[t[@t-call='website_sale.product_price']]" position="move"/>
+    </xpath>
+    <!-- VAT note + shipping country: visitors can pick the country, the page is
+         reloaded with its fiscal position (prices, VAT, US duties note) -->
+    <xpath expr="//div[hasclass('o_zyn_product_total')]" position="after">
+        <t t-set="zyn_tax" t-value="website._zyn_tax_info_safe(combination_info.get('taxes'))"/>
+        <div class="o_zyn_product_tax">
+            <span t-if="zyn_tax.get('tax_note')" class="o_zyn_product_tax_rate" t-out="zyn_tax['tax_note']"/>
+            <label t-if="website.is_public_user()" class="o_zyn_ship_to">
+                <span>Ship to</span>
+                <select class="o_zyn_ship_country" aria-label="Shipping country">
+                    <option t-foreach="website._zyn_ship_countries()" t-as="zyn_country"
+                        t-att-value="zyn_country.id"
+                        t-att-selected="zyn_country.id == zyn_tax.get('country_id')"
+                        t-out="zyn_country.name"/>
+                </select>
+                <span t-if="zyn_tax.get('country_detected')" class="o_zyn_ship_detected">· detected</span>
+            </label>
+            <span t-else="" class="o_zyn_ship_to">Taxes are calculated based on the shipping address.</span>
+        </div>
+        <!-- Outside the EU: import costs paid on delivery (estimate for the US and
+             the UK, recomputed by s_zyn_product.js when the price changes) -->
+        <t t-set="zyn_import" t-value="website._zyn_import_info_safe(amount=combination_info.get('price'), currency=combination_info.get('currency'))"/>
+        <t t-call="theme_zynthian.import_note">
+            <t t-set="zyn_import_scope" t-value="'product'"/>
+        </t>
+    </xpath>
+
+    <!-- Links to the build video and the guides, only when the product
+         description has the "Build it" block (V5.1 kit) -->
+    <!-- (after the "no valid combination" alert, not right after the form:
+         the form, that alert and the one before it are a t-if/t-elif/t-else chain) -->
+    <xpath expr="//div[@id='product_details']/p[@t-else]" position="after">
+        <div t-if="product.website_description and 'o_zyn_product_build' in product.website_description" class="o_zyn_product_links">
+            <a href="https://www.youtube.com/watch?v=qtkk9Dkjmqk" target="_blank" rel="noopener">
+                <span class="o_zyn_product_link_icon o_zyn_product_link_icon_solid"><i class="fa fa-play" role="presentation"/></span>
+                Watch it being built
+            </a>
+            <a href="#guides">
+                <span class="o_zyn_product_link_icon"><i class="fa fa-book" role="presentation"/></span>
+                Read the guides
+            </a>
+        </div>
+    </xpath>
+</template>
+
+<!-- Import costs paid on delivery (outside the EU). Values: zyn_import
+     (website._zyn_import_info), zyn_import_scope ("product" or "order") -->
+<template id="import_note" name="Zynthian Import Costs Note">
+    <div t-if="zyn_import and zyn_import.get('kind')" role="note"
+        t-attf-class="o_zyn_import_note o_zyn_import_note_#{zyn_import['kind']}"
+        t-att-data-rate="zyn_import.get('params') and zyn_import['params']['rate']"
+        t-att-data-fixed="zyn_import.get('params') and zyn_import['params']['fixed']"
+        t-att-data-min-fee="zyn_import.get('params') and zyn_import['params']['min_fee']"
+        t-att-data-fee-rate="zyn_import.get('params') and zyn_import['params']['fee_rate']"
+        t-att-data-symbol="zyn_import.get('currency') and zyn_import['currency'].symbol"
+        t-att-data-position="zyn_import.get('currency') and zyn_import['currency'].position">
+        <i class="fa fa-info-circle" role="presentation"/>
+        <p>
+            <t t-if="zyn_import['kind'] == 'us'">Shipping to the US: import duties, customs fees and carrier handling are paid on delivery.</t>
+            <t t-elif="zyn_import['kind'] == 'gb'">Shipping to the UK: import VAT (20%) and the carrier's handling fee are paid on delivery.</t>
+            <t t-else="">Shipping outside the EU: import taxes, duties and carrier handling fees may be charged on delivery by your country's customs.</t>
+            <span t-if="zyn_import.get('params')" t-attf-class="o_zyn_import_estimate #{'' if zyn_import.get('estimate') else 'd-none'}">
+                <t t-if="zyn_import_scope == 'order'">Estimated for this order:</t>
+                <t t-else="">Estimated for this product:</t>
+                <strong>about <span class="o_zyn_import_amount" t-out="zyn_import.get('estimate_fmt')"/></strong>
+                (<t t-out="zyn_import['rate_pct']"/>%
+                <t t-if="zyn_import['kind'] == 'gb'">import VAT</t><t t-else="">duty</t>
+                on <span class="o_zyn_import_base" t-out="zyn_import.get('base_fmt')"/>:
+                <span class="o_zyn_import_duty" t-out="zyn_import.get('duty_fmt')"/>,
+                plus about <span class="o_zyn_import_fees" t-out="zyn_import.get('fees_fmt')"/>
+                <t t-if="zyn_import['kind'] == 'gb'">carrier handling fee</t><t t-else="">of customs and carrier fees</t>
+                per order; approximate).
+            </span>
+            <a t-if="zyn_import['kind'] == 'us'" href="/shipping-to-the-us" class="o_zyn_import_link">How it works</a>
+        </p>
+    </div>
+</template>
+
+<!-- Cart and checkout summaries (o_cart_summary, o_wsale_total_accordion):
+     import costs of the order, refreshed with the total -->
+<template id="total_import_note" inherit_id="website_sale.total" name="Zynthian Import Costs (cart)">
+    <xpath expr="//div[@id='cart_total']/table" position="after">
+        <t t-set="zyn_import" t-value="website_sale_order.website_id._zyn_import_info_safe(order=website_sale_order)"/>
+        <t t-call="theme_zynthian.import_note">
+            <t t-set="zyn_import_scope" t-value="'order'"/>
+        </t>
+    </xpath>
+</template>
+
+<!-- Checkout summary: the products link to their page -->
+<template id="checkout_layout_product_links" inherit_id="website_sale.checkout_layout" name="Zynthian Checkout Summary Links">
+    <xpath expr="//td[@name='website_sale_cart_summary_product_name']/h6/t[@t-out='line.name_short']" position="replace">
+        <a t-if="line.product_id.product_tmpl_id.is_published and not line._is_not_sellable_line()" t-att-href="line.product_id.website_url" class="o_zyn_summary_product_link" t-out="line.name_short"/>
+        <t t-else="" t-out="line.name_short"/>
+    </xpath>
+</template>
+
+<!-- "Complete your rig": the alternative products of the product (website_sale
+     block, edited from the website builder) in a grey section with a title -->
+<template id="product_alternative_rig" inherit_id="website_sale.alternative_products" name="Zynthian Complete your Rig">
+    <xpath expr="//div[@id='oe_structure_website_sale_recommended_products']" position="replace">
+        <section t-if="product.alternative_product_ids" class="o_zyn_rig_alt o_zyn_section o_cc o_cc1 bg-o-color-3 pt96 pb96">
+            <div class="container">
+                <div class="o_zyn_rig_alt_title d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 pb-4">
+                    <h2 class="mb-0">Complete your rig</h2>
+                    <a href="/shop/category/all-10" class="btn btn-primary">All parts &amp; accessories</a>
+                </div>
+            </div>
+            <t>$0</t>
+        </section>
+    </xpath>
+</template>
+
+</odoo>

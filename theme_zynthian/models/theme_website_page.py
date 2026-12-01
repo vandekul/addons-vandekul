@@ -1,6 +1,9 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import fields, models
 
+# Set by the team on the website page (publish, indexing): kept on updates
+TEAM_FIELDS = ("is_published", "website_indexed")
+
 SEO_FIELDS = (
     "website_meta_title",
     "website_meta_description",
@@ -26,6 +29,12 @@ class ThemeWebsitePage(models.Model):
         # Only fill the SEO fields that are still empty on the website page:
         # what the team sets from "Promote" is kept on module updates.
         existing = self.copy_ids.filtered(lambda page: page.website_id == website)[:1]
+        # A module update must not unpublish a page the team published (the
+        # home page: its URL is the website homepage, a 404 there makes "/"
+        # redirect to itself)
+        if existing:
+            for fname in TEAM_FIELDS:
+                vals.pop(fname, None)
         for fname in SEO_FIELDS:
             if self[fname] and not (existing and existing[fname]):
                 vals[fname] = self[fname]

@@ -1,0 +1,846 @@
+//------------------------------------------------------------------------------
+// Zynthian theme - product page (theme_zynthian.product) and the V5.1 kit
+// product snippets (s_zyn_product_*). Same tokens as home.scss.
+//------------------------------------------------------------------------------
+
+$zyn-red: o-color('o-color-1');            // #862121
+$zyn-black: o-color('o-color-5');          // #0D0A0B
+$zyn-grey-text: #5F5F5F;
+$zyn-line: #E3E3E3;
+$zyn-mono-font: 'IBM Plex Mono', monospace;
+
+// Small kicker (buy box): same red line + uppercase text, at 11px
+@mixin zyn-small-kicker {
+    font-size: .6875rem !important;
+    font-weight: 700;
+    letter-spacing: .24em !important;
+    text-transform: uppercase;
+    padding-left: 2.5rem;
+    margin-bottom: .625rem;
+
+    &::before {
+        width: 1.75rem;
+        height: 1px;
+        margin-top: 0;
+    }
+}
+
+.o_zyn_product_mono {
+    font-family: $zyn-mono-font;
+    font-size: .8125rem;
+    line-height: 1.7;
+}
+
+// -----------------------------------------------------------------------------
+// Product section
+// -----------------------------------------------------------------------------
+
+.o_zyn_product {
+    padding-bottom: 3.5rem;
+
+    // Gallery and buy box: wider gallery and a clear gap between both (lg+)
+    @include media-breakpoint-up(lg) {
+        #product_detail_main {
+            > .o_wsale_product_images {
+                flex: 0 0 auto;
+                width: 56%;
+                padding-right: 3.5rem;
+            }
+            > .o_zyn_product_card {
+                flex: 1 1 0;
+                width: auto;
+            }
+        }
+
+        // Bigger thumbnails: 5 per row, square
+        #o-carousel-product .o_carousel_product_indicators {
+            max-height: none;
+            padding-top: .75rem !important;
+
+            .carousel-indicators {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: .5rem;
+                width: 100%;
+                padding-top: 0 !important;
+                transform: none !important;
+
+                li {
+                    box-sizing: border-box;
+                    width: auto;
+                    height: auto;
+                    aspect-ratio: 1;
+                    margin: 0 !important;
+                    opacity: 1;
+                    background-color: #FFFFFF;
+                    background-clip: border-box;
+                    border: 1px solid $zyn-line;
+
+                    > div {
+                        height: 100%;
+                    }
+                    img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: contain;
+                    }
+                    &.active {
+                        border: 2px solid $zyn-black;
+                    }
+                }
+            }
+        }
+    }
+
+    .o_wsale_breadcrumb {
+        font-size: .75rem;
+    }
+
+    // Buy box: bordered card, as the home buy block
+    .o_zyn_product_card {
+        border: 1px solid $zyn-line;
+        padding: 1.75rem;
+        align-self: flex-start;
+
+        @include media-breakpoint-down(lg) {
+            // full width column: keep the gutter outside the border
+            width: auto;
+            flex: 1 1 auto;
+            margin: 1.5rem calc(var(--gutter-x, 1.5rem) * .5) 0;
+        }
+        @include media-breakpoint-down(md) {
+            padding: 1.25rem;
+        }
+
+        > h1 {
+            font-weight: 800;
+            font-size: 1.875rem;
+            line-height: 1.1;
+            letter-spacing: -.01em;
+            color: $zyn-black;
+            margin-bottom: .625rem;
+        }
+    }
+
+    .o_zyn_product_kicker {
+        @include zyn-small-kicker;
+    }
+
+    // Short text of the product (description_ecommerce)
+    .o_zyn_product_subtitle {
+        font-family: $zyn-mono-font;
+        font-size: .8125rem;
+        line-height: 1.6;
+        margin-bottom: 1.25rem;
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    // Options (attribute selects / radios / pills)
+    .js_add_cart_variants {
+        display: flex;
+        flex-direction: column;
+        gap: .875rem;
+
+        > li {
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        .attribute_name {
+            display: block;
+            line-height: 1.2;
+            margin-bottom: .375rem;
+            font-size: .6875rem;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: $zyn-black;
+        }
+        .form-select {
+            width: 100%;
+            max-width: none;
+            margin-bottom: 0;
+            min-height: 2.875rem;
+            border: 1px solid #C5C5C5;
+            border-radius: 0;
+            font-size: .875rem;
+            color: $zyn-black;
+        }
+    }
+
+    // Notes of the selected options
+    .o_zyn_product_notes {
+        margin: 1.25rem 0 0;
+        padding-left: 1.125rem;
+        font-size: .8125rem;
+        line-height: 1.8;
+        color: $zyn-black;
+    }
+
+    // Total
+    .o_zyn_product_total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+        margin-top: 1.25rem;
+        padding-top: 1.125rem;
+        border-top: 1px solid $zyn-line;
+
+        > div:has(.product_price) {
+            text-align: right;
+        }
+    }
+
+    .o_zyn_product_total_label {
+        font-size: .8125rem;
+    }
+
+    .product_price {
+        margin: 0 !important;
+
+        h3 {
+            margin: 0;
+            font-weight: 800;
+            font-size: 1.875rem;
+            color: $zyn-red;
+        }
+        // "Tax included": replaced by the VAT note below the total
+        h3 > .h6.text-muted {
+            display: none;
+        }
+    }
+
+    // "VAT included: 21% (Spain)" + "Ship to [country]"
+    .o_zyn_product_tax {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: .375rem;
+        margin: .375rem 0 1rem;
+        text-align: right;
+        font-size: .75rem;
+        line-height: 1.5;
+        color: $zyn-grey-text;
+    }
+
+    .o_zyn_ship_to {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: .375rem;
+        margin: 0;
+        color: $zyn-black;
+
+        select {
+            width: auto;
+            max-width: 12rem;
+            padding: .125rem 1rem .125rem 0;
+            border: 0;
+            border-bottom: 1px solid #C5C5C5;
+            border-radius: 0;
+            background: transparent;
+            font-size: .75rem;
+            color: $zyn-black;
+            cursor: pointer;
+
+            &:focus-visible {
+                outline: 2px solid rgba($zyn-red, .5);
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    .o_zyn_ship_detected {
+        font-family: $zyn-mono-font;
+        font-size: .6875rem;
+        color: $zyn-grey-text;
+    }
+
+
+    // Quantity + "Add to cart" + square wishlist button on one line
+    #o_wsale_cta_wrapper {
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        gap: .5rem;
+
+        > * {
+            margin: 0 !important;
+        }
+
+        // Phones: quantity on its own line, then "Add to cart" + wishlist
+        @include media-breakpoint-down(sm) {
+            flex-wrap: wrap !important;
+
+            #add_to_cart_wrap {
+                flex-basis: calc(100% - 3.625rem);
+            }
+        }
+    }
+
+    #add_to_cart_wrap {
+        flex: 1 1 auto;
+
+        #add_to_cart {
+            min-height: 3.125rem;
+            border-radius: 0;
+            font-size: .6875rem;
+            font-weight: 700;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    #product_option_block {
+        width: auto !important;
+        flex: none;
+
+        &:empty {
+            display: none !important;
+        }
+
+        .o_add_wishlist_dyn {
+            width: 3.125rem;
+            min-height: 3.125rem;
+            padding: 0 !important;
+            border: 2px solid $zyn-black;
+            border-radius: 0;
+            color: $zyn-black;
+            font-size: 0;            // icon only (the label stays for screen readers on the icon)
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            .fa {
+                font-size: 1.125rem;
+                margin: 0 !important;
+            }
+            &:hover,
+            &:disabled {
+                background-color: $zyn-black;
+                color: #FFFFFF;
+            }
+        }
+    }
+
+    // Out of stock: grey box + "Get notified" outline button, as the CTA buttons
+    .availability_messages {
+        margin-top: .25rem;
+    }
+
+    #out_of_stock_message {
+        > div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            min-height: 3.125rem;
+            margin: 0;
+            border: 1px solid #C5C5C5;
+            background-color: #F6F6F6;
+            color: $zyn-black !important;
+            font-size: .6875rem;
+            font-weight: 700 !important;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+
+            .fa {
+                margin: 0 !important;
+                color: $zyn-red;
+            }
+        }
+        // free text (product "Out-of-Stock Message")
+        p {
+            margin: .5rem 0 0;
+            font-size: .8125rem;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+    }
+
+    #stock_notification_div {
+        margin-top: .5rem;
+    }
+
+    #product_stock_notification_message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        width: 100%;
+        min-height: 3.125rem;
+        padding: 0 1rem !important;
+        border: 2px solid $zyn-black;
+        border-radius: 0;
+        color: $zyn-black;
+        font-size: .6875rem;
+        font-weight: 700;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        text-decoration: none;
+
+        .fa {
+            margin: 0 !important;
+        }
+        &:hover {
+            background-color: $zyn-black;
+            color: #FFFFFF;
+        }
+    }
+
+    #stock_notification_form .input-group {
+        flex-wrap: nowrap;
+
+        .form-control {
+            min-height: 3.125rem;
+            border: 1px solid #C5C5C5;
+            border-radius: 0;
+            font-size: .875rem;
+        }
+        #product_stock_notification_form_submit_button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 3.125rem;
+            border: 0;
+            border-radius: 0;
+            background-color: $zyn-black;
+            color: #FFFFFF;
+        }
+        #stock_notification_input_incorrect {
+            border-radius: 0;
+        }
+    }
+
+    #stock_notification_success_message {
+        margin-top: .5rem;
+        font-size: .8125rem;
+    }
+
+    // Kit only: links to the build video and the guides
+    .o_zyn_product_links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .625rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid $zyn-line;
+
+        a {
+            display: flex;
+            align-items: center;
+            gap: .625rem;
+            min-height: 2.75rem;
+            font-size: .8125rem;
+            font-weight: 600;
+            color: $zyn-black;
+            text-decoration: none;
+
+            &:hover {
+                color: $zyn-red;
+            }
+        }
+    }
+
+    .o_zyn_product_link_icon {
+        flex: none;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        border: 1.5px solid $zyn-black;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .875rem;
+    }
+
+    .o_zyn_product_link_icon_solid {
+        background-color: $zyn-black;
+        color: #FFFFFF;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// What's in the box
+// -----------------------------------------------------------------------------
+
+.s_zyn_product_box {
+    .o_zyn_box_list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 2rem;
+        font-size: .875rem;
+        color: #3D3D3D;
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li {
+            padding: .875rem 0;
+            border-bottom: 1px solid #D9D9D9;
+        }
+    }
+
+    // Black section (default)
+    &.o_cc5 .o_zyn_box_list,
+    .o_cc5 & .o_zyn_box_list {
+        color: rgba(#FFFFFF, .85);
+
+        li {
+            border-bottom-color: rgba(#FFFFFF, .14);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Build it: video + guides
+// -----------------------------------------------------------------------------
+
+.s_zyn_product_build {
+    .o_zyn_build_caption {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: .75rem;
+        margin-top: .75rem;
+
+        h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        a {
+            font-size: .6875rem;
+            font-weight: 700;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: $zyn-black;
+        }
+    }
+
+    .o_zyn_guides {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+        gap: .75rem;
+        margin-top: 1.75rem;
+        scroll-margin-top: 6rem;
+
+        .btn {
+            min-height: 3.25rem;
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Technical specifications (s_accordion, both items open, side by side)
+// -----------------------------------------------------------------------------
+
+.s_zyn_product_specs {
+    .accordion {
+        --bs-accordion-bg: transparent;
+        --bs-accordion-border-color: transparent;
+        --bs-accordion-active-bg: transparent;
+        --bs-accordion-active-color: #{$zyn-black};
+        --bs-accordion-btn-focus-box-shadow: 0 0 0 2px #{rgba($zyn-red, .5)};
+    }
+
+    .accordion-item {
+        border: 0;
+    }
+
+    .o_zyn_spec_img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        background-color: #FFFFFF;
+        border: 1px solid $zyn-line;
+        margin-bottom: 1rem;
+    }
+
+    .accordion-button {
+        padding: .75rem 0;
+        color: $zyn-black !important;
+        box-shadow: none;
+    }
+
+    .accordion-body {
+        padding: 0 0 .5rem;
+    }
+
+    .o_zyn_spec_list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        margin: 0;
+        font-size: .8125rem;
+
+        dt,
+        dd {
+            margin: 0;
+            padding: .625rem 0;
+            border-top: 1px solid rgba(#000000, .12);
+        }
+        dt {
+            padding-right: .75rem;
+            font-weight: 400;
+            color: $zyn-grey-text;
+        }
+        dd {
+            color: $zyn-black;
+        }
+        dt:last-of-type,
+        dd:last-of-type {
+            border-bottom: 1px solid rgba(#000000, .12);
+        }
+    }
+
+    // Black section (default): white text, light lines
+    &.o_cc5 {
+        .accordion {
+            --bs-accordion-active-color: #FFFFFF;
+        }
+        .accordion-button {
+            color: #FFFFFF !important;
+        }
+        .o_zyn_spec_img {
+            border-color: rgba(#FFFFFF, .18);
+        }
+        .o_zyn_spec_list {
+            dt,
+            dd {
+                border-top-color: rgba(#FFFFFF, .12);
+            }
+            dt {
+                color: rgba(#FFFFFF, .6);
+            }
+            dd {
+                color: #FFFFFF;
+            }
+            dt:last-of-type,
+            dd:last-of-type {
+                border-bottom-color: rgba(#FFFFFF, .12);
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Complete your rig: alternative products block (website_sale) in a grey section
+// -----------------------------------------------------------------------------
+
+// No white gap between the rig and the footer (empty builder area of the page)
+.o_wsale_product_page .o_zyn_rig_alt ~ .oe_structure.oe_empty:not(:has(*)) {
+    margin-top: 0 !important;
+}
+
+.o_zyn_rig_alt {
+    .o_wsale_alternative_products {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        background-color: transparent !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Import costs paid on delivery (product page, cart and checkout summaries)
+// -----------------------------------------------------------------------------
+
+.o_zyn_import_note {
+    display: flex;
+    gap: .625rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding: .75rem .875rem;
+    background-color: #F6F6F6;
+    color: $zyn-grey-text;
+    font-size: .75rem;
+    line-height: 1.6;
+    text-align: left;
+
+    .fa {
+        margin-top: .2rem;
+    }
+    p {
+        margin: 0;
+    }
+    strong {
+        color: $zyn-black;
+    }
+    .o_zyn_import_link {
+        color: $zyn-black;
+        text-decoration: underline;
+        white-space: nowrap;
+
+        &:hover {
+            color: $zyn-red;
+        }
+    }
+
+    #cart_total & {
+        margin: 1rem 0 0;
+    }
+}
+
+// Checkout summary: product names link to their page
+.o_zyn_summary_product_link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+        color: $zyn-red;
+        text-decoration: underline;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Shipping pages (theme_zynthian.page_shipping_us_view)
+// -----------------------------------------------------------------------------
+
+.o_zyn_shipping_page {
+    .o_zyn_narrow {
+        max-width: calc(760px + var(--gutter-x, 1.5rem));
+    }
+
+    .o_zyn_page_title {
+        font-weight: 800;
+        font-size: clamp(2rem, 4.5vw, 2.5rem);
+        line-height: 1.1;
+        letter-spacing: -.01em;
+        color: $zyn-black;
+        margin-bottom: 1rem;
+    }
+
+    .o_zyn_lead {
+        font-size: 1rem;
+        line-height: 1.7;
+        color: #3D3D3D;
+
+        strong {
+            color: $zyn-black;
+        }
+    }
+
+    .o_zyn_page_h2 {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: $zyn-black;
+        margin-bottom: .75rem;
+    }
+
+    .o_zyn_fee_list {
+        border-bottom: 1px solid $zyn-line;
+    }
+
+    .o_zyn_fee_row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: .5rem 1.5rem;
+        padding: 1.25rem 0;
+        border-top: 1px solid $zyn-line;
+
+        > div {
+            flex: 1 1 23.75rem;
+            min-width: 0;
+        }
+        h3 {
+            margin: 0 0 .375rem;
+            font-size: .9375rem;
+            font-weight: 700;
+            color: $zyn-black;
+        }
+        p {
+            margin: 0;
+            font-size: .875rem;
+            line-height: 1.7;
+        }
+        ul {
+            margin: .25rem 0 0;
+            padding-left: 1.125rem;
+            font-size: .875rem;
+            line-height: 1.8;
+        }
+        strong {
+            color: $zyn-black;
+        }
+    }
+
+    .o_zyn_fee_value {
+        flex: none;
+        font-weight: 800;
+        font-size: 1.25rem;
+        color: $zyn-black;
+    }
+
+    .o_zyn_examples {
+        background-color: #FFFFFF;
+
+        table {
+            min-width: 32.5rem;
+            font-size: .875rem;
+            --bs-table-bg: transparent;
+        }
+        th,
+        td {
+            padding: .75rem 1rem;
+            border-bottom: 1px solid $zyn-line;
+            vertical-align: top;
+        }
+        thead th {
+            border-bottom: 2px solid $zyn-black;
+            color: $zyn-black;
+            font-weight: 700;
+        }
+        tbody th {
+            font-weight: 400;
+        }
+        .o_zyn_examples_total {
+            color: $zyn-black;
+
+            th,
+            td {
+                border-bottom: 0;
+                padding-top: .875rem;
+                padding-bottom: .875rem;
+            }
+            th {
+                font-weight: 700;
+            }
+            td {
+                font-weight: 700;
+            }
+        }
+    }
+
+    .o_zyn_examples_sub {
+        font-weight: 400;
+        font-size: .75rem;
+        color: $zyn-grey-text;
+    }
+
+    .o_zyn_page_list {
+        padding-left: 1.125rem;
+        font-size: .875rem;
+        line-height: 1.8;
+        margin-bottom: 1.5rem;
+    }
+
+    .o_zyn_page_disclaimer {
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.125rem;
+        font-size: .8125rem;
+        line-height: 1.7;
+    }
+}

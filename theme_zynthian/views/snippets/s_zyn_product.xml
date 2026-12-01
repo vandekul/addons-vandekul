@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    Sections of the V5.1 kit product page. They are dropped in the product
+    description (website_description) of the kit from the "Zynthian" group of
+    the website builder, so the other products do not show them.
+    The "Build it" block (o_zyn_product_build) also makes the product page show
+    the "Watch it being built" / "Read the guides" links in the buy box.
+-->
+
+<!-- ======== What's in the box ======== -->
+<template id="s_zyn_product_box" name="Zynthian What's in the Box">
+    <section class="s_zyn_product_box o_zyn_section o_cc o_cc5 pt80 pb80" data-snippet="s_zyn_product_box" data-name="Zynthian What's in the Box">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <p class="o_zyn_kicker h6">The kit</p>
+                    <h2>What's in the box</h2>
+                    <p class="o_zyn_product_mono">Micro SD card and CR2032 battery are not included in the DIY kit.</p>
+                </div>
+                <div class="col-lg-8">
+                    <ul class="o_zyn_box_list">
+                        <li>Sand-blasted black anodized aluminium case</li>
+                        <li>Main board</li>
+                        <li>Control board with silicone keypad</li>
+                        <li>5" DSI capacitive multi-touch display</li>
+                        <li>Thermal block and thermal pad</li>
+                        <li>4 machined aluminium knobs</li>
+                        <li>Wiring kit</li>
+                        <li>Screws and spanners set</li>
+                        <li>4 rubber feet</li>
+                        <li>Optional: Raspberry Pi 5 · power supply 24V 1.5A</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<!-- ======== Build it: video + guides ======== -->
+<template id="s_zyn_product_build" name="Zynthian Build It">
+    <section id="videos" data-anchor="true" class="s_zyn_product_build o_zyn_product_build o_zyn_section o_cc o_cc1 pt88 pb88" data-snippet="s_zyn_product_build" data-name="Zynthian Build It">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <p class="o_zyn_kicker h6">Build it</p>
+                    <h2>See how it comes together</h2>
+                    <p class="o_zyn_product_mono">The whole V5.1 build, step by step, and a first play.</p>
+                    <div class="media_iframe_video mt-4" data-oe-expression="//www.youtube.com/embed/qtkk9Dkjmqk?rel=0&amp;autoplay=0">
+                        <div class="css_editable_mode_display"></div>
+                        <div class="media_iframe_video_size"></div>
+                        <iframe src="//www.youtube.com/embed/qtkk9Dkjmqk?rel=0&amp;autoplay=0" loading="lazy" frameborder="0" allowfullscreen="allowfullscreen" title="Assembling tutorial &amp; demo"></iframe>
+                    </div>
+                    <div class="o_zyn_build_caption">
+                        <h3>Assembling tutorial &amp; demo</h3>
+                        <a href="https://www.youtube.com/channel/UCc9Tv__HdwQjPjKUd5mIhaw" target="_blank">More on YouTube →</a>
+                    </div>
+                    <div id="guides" class="o_zyn_guides">
+                        <a href="https://wiki.zynthian.org/index.php/Assembling_Zynthian_Kit_V5.1" target="_blank" class="btn btn-outline-primary">Assembling guide</a>
+                        <a href="https://wiki.zynthian.org/index.php/Zynthian_UI_User%27s_Guide_-_Oram" target="_blank" class="btn btn-outline-primary">User's guide</a>
+                        <a href="https://blog.zynthian.org/2024/09/zynthian-v5-1-kit-released/" target="_blank" class="btn btn-outline-primary">What's new in V5.1</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<!-- ======== Technical specifications: open accordion, one item per board ======== -->
+<template id="s_zyn_product_specs" name="Zynthian Technical Specifications">
+    <section class="s_zyn_product_specs o_zyn_section o_cc o_cc5 pt88 pb88" data-snippet="s_zyn_product_specs" data-name="Zynthian Technical Specifications">
+        <div class="container">
+            <p class="o_zyn_kicker h6">Technical specifications</p>
+            <h2>Two boards, one instrument</h2>
+            <!-- Standard "Accordion" snippet, with both items open (no data-bs-parent: they open and close independently) -->
+            <div class="s_accordion mt-4" data-snippet="s_accordion" data-name="Accordion">
+                <div id="zyn_spec_accordion" class="accordion accordion-flush row g-5">
+                        <div class="accordion-item col-lg-6 position-relative z-1" data-name="Accordion Item">
+                            <img src="/web/image/product.image/55/image_1024/Zynthian%20KIT%20V5.1?unique=d771c13" class="img img-fluid o_zyn_spec_img" alt="Zynthian V5 main board" width="1024" height="683" loading="lazy"/>
+                            <button type="button" id="zyn_spec_button_1" class="accordion-header accordion-button justify-content-between gap-2 bg-transparent h4-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_spec_tab_1" aria-controls="zyn_spec_tab_1" data-bs-toggle="collapse" aria-expanded="true"><span class="flex-grow-1">Main Board</span></button>
+                            <div id="zyn_spec_tab_1" class="accordion-collapse collapse show" role="region" aria-labelledby="zyn_spec_button_1">
+                                <div class="accordion-body">
+                                    <p class="o_zyn_product_mono">A full-featured hardware framework for audio &amp; MIDI applications based on Raspberry Pi.</p>
+                                    <dl class="o_zyn_spec_list">
+                                            <dt>Raspberry Pi</dt><dd>RPi5 &amp; RPi4 supported</dd>
+                                            <dt>Power converter</dt><dd>SIC478</dd>
+                                            <dt>Audio output DAC</dt><dd>PCM5242 (TI/BurrBrown)</dd>
+                                            <dt>Audio input ADC</dt><dd>PCM1863 (TI/BurrBrown)</dd>
+                                            <dt>Headphone amp</dt><dd>TPA6130 (TI)</dd>
+                                            <dt>MIDI</dt><dd>Standard DIN-5 ports</dd>
+                                            <dt>USB</dt><dd>Type-B for USB-device operation</dd>
+                                            <dt>RTC</dt><dd>RV-3018-C7, ultra-low power</dd>
+                                            <dt>Battery</dt><dd>CR2032 holder</dd>
+                                            <dt>Control connector</dt><dd>FPC 20-pin (GPIO, SPI, I2C)</dd>
+                                            <dt>Storage</dt><dd>MicroSD holder/extender</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item col-lg-6 position-relative z-1" data-name="Accordion Item">
+                            <img src="/web/image/product.image/56/image_1024/Zynthian%20KIT%20V5.1?unique=d771c13" class="img img-fluid o_zyn_spec_img" alt="Zynthian V5 control board" width="1024" height="683" loading="lazy"/>
+                            <button type="button" id="zyn_spec_button_2" class="accordion-header accordion-button justify-content-between gap-2 bg-transparent h4-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_spec_tab_2" aria-controls="zyn_spec_tab_2" data-bs-toggle="collapse" aria-expanded="true"><span class="flex-grow-1">Control Board</span></button>
+                            <div id="zyn_spec_tab_2" class="accordion-collapse collapse show" role="region" aria-labelledby="zyn_spec_button_2">
+                                <div class="accordion-body">
+                                    <p class="o_zyn_product_mono">A flexible and reliable physical user interface built around well-known hacker-friendly parts.</p>
+                                    <dl class="o_zyn_spec_list">
+                                            <dt>Switches</dt><dd>20 × footprint conductive</dd>
+                                            <dt>LEDs</dt><dd>20 × WS2812 addressable RGB</dd>
+                                            <dt>Encoders</dt><dd>4 × PEC11R with push switches</dd>
+                                            <dt>I/O expanders</dt><dd>2 × MCP23017</dd>
+                                            <dt>Expansion</dt><dd>6-pin connector (I2C + GPIO)</dd>
+                                            <dt>Display</dt><dd>5-inch mounting holes</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<!-- ======== Registration in the website builder ======== -->
+<template id="snippets_product" inherit_id="website.snippets" name="Zynthian product snippets">
+    <xpath expr="//snippets[@id='snippet_structure']" position="inside">
+        <t t-snippet="theme_zynthian.s_zyn_product_box" string="What's in the Box" group="zynthian"
+            t-thumbnail="/website/static/src/img/snippets_thumbs/s_text_image.svg">
+            <keywords>zynthian, kit, box, contents, product</keywords>
+        </t>
+        <t t-snippet="theme_zynthian.s_zyn_product_build" string="Build It (video &amp; guides)" group="zynthian"
+            t-thumbnail="/website/static/src/img/snippets_thumbs/s_video.svg">
+            <keywords>zynthian, kit, assembly, guide, video, product</keywords>
+        </t>
+        <t t-snippet="theme_zynthian.s_zyn_product_specs" string="Technical Specifications" group="zynthian"
+            t-thumbnail="/website/static/src/img/snippets_thumbs/s_accordion.svg">
+            <keywords>zynthian, specifications, boards, product</keywords>
+        </t>
+    </xpath>
+</template>
+
+</odoo>

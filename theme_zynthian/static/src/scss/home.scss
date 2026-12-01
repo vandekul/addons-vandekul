@@ -473,7 +473,8 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
 // 4.8 Complete your rig (dynamic products snippet)
 // -----------------------------------------------------------------------------
 
-.s_zyn_rig {
+.s_zyn_rig,
+.o_zyn_rig_alt {
     .o_carousel_product_card {
         border: 1px solid rgba(#000000, .08);
         border-radius: 0;

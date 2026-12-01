@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- Note shown under the options of the product page while the value is selected -->
+<record id="product_template_attribute_value_view_tree" model="ir.ui.view">
+    <field name="name">product.template.attribute.value.view.list (theme_zynthian)</field>
+    <field name="model">product.template.attribute.value</field>
+    <field name="inherit_id" ref="product.product_template_attribute_value_view_tree"/>
+    <field name="arch" type="xml">
+        <field name="price_extra" position="after">
+            <field name="zyn_note" optional="show"/>
+        </field>
+    </field>
+</record>
+
+<record id="product_template_attribute_value_view_form" model="ir.ui.view">
+    <field name="name">product.template.attribute.value.view.form (theme_zynthian)</field>
+    <field name="model">product.template.attribute.value</field>
+    <field name="inherit_id" ref="product.product_template_attribute_value_view_form"/>
+    <field name="arch" type="xml">
+        <field name="price_extra" position="after">
+            <field name="zyn_note" placeholder="One bullet point per line"/>
+        </field>
+    </field>
+</record>
+
+</odoo>

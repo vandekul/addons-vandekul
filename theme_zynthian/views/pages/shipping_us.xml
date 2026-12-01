@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    "Shipping to the United States": how the import costs paid on delivery are
+    computed (duty, US Customs fee, carrier fee) with two examples. Linked from
+    the import note of the product page / cart (theme_zynthian.import_note)
+    and from the FAQ of the home page. Edited from the website builder.
+-->
+<template id="page_shipping_us_view" name="Shipping to the United States">
+    <t t-set="additional_title" t-valuef="Shipping to the United States"/>
+    <t t-call="website.layout">
+        <div id="wrap" class="oe_structure o_zyn_shipping_page">
+
+            <!-- Intro -->
+            <section class="o_zyn_section o_cc o_cc1 pt72 pb40" data-name="Intro">
+                <div class="container o_zyn_narrow">
+                    <p class="o_zyn_kicker h6">Shipping &amp; duties</p>
+                    <h1 class="o_zyn_page_title">Shipping to the United States</h1>
+                    <p class="o_zyn_lead">We ship from Spain with UPS or FedEx under DAP terms (Delivered At Place). Your order arrives at your door, and import duties, the US Customs fee and the carrier's handling fee are paid by you when the parcel enters the US.</p>
+                    <p class="o_zyn_lead mb-0">In total, expect to pay <strong>around 13–15% of the order value</strong>. Here is where that number comes from.</p>
+                </div>
+            </section>
+
+            <!-- What you pay on delivery -->
+            <section class="o_zyn_section o_cc o_cc1 pt0 pb56" data-name="Breakdown">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">What you pay on delivery</h2>
+                    <div class="o_zyn_fee_list">
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>1. Import duty</h3>
+                                <p>The Zynthian kit is declared as parts of an electronic musical instrument (HTS 9209.94.80). Goods made in the EU currently pay a combined rate of 10%.</p>
+                            </div>
+                            <span class="o_zyn_fee_value">10%</span>
+                        </div>
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>2. US Customs processing fee</h3>
+                                <p>A fixed fee charged by US Customs on every parcel under $2,500.</p>
+                            </div>
+                            <span class="o_zyn_fee_value">$2.77</span>
+                        </div>
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>3. Carrier handling fee</h3>
+                                <p>The carrier pays the duties to US Customs for you and charges a fee for it.</p>
+                                <ul>
+                                    <li><strong>UPS:</strong> 2% of duties, minimum $14. UPS adds $12 if you pay at the door instead of online before delivery.</li>
+                                    <li><strong>FedEx:</strong> 2.5% of duties, minimum $17.50.</li>
+                                </ul>
+                            </div>
+                            <span class="o_zyn_fee_value">$14–17.50</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Two examples -->
+            <section class="o_zyn_section o_cc o_cc1 bg-o-color-3 pt64 pb64" data-name="Examples">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">Two examples</h2>
+                    <div class="o_zyn_examples table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col"/>
+                                    <th scope="col">DIY kit<br/><span class="o_zyn_examples_sub">395 € ≈ $430</span></th>
+                                    <th scope="col">Assembled, RPi 5 8 GB, PSU<br/><span class="o_zyn_examples_sub">730 € ≈ $795</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">Import duty (10%)</th>
+                                    <td>$43.03</td>
+                                    <td>$79.53</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">US Customs fee</th>
+                                    <td>$2.77</td>
+                                    <td>$2.77</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Carrier fee (UPS / FedEx)</th>
+                                    <td>$14.00 / $17.50</td>
+                                    <td>$14.00 / $17.50</td>
+                                </tr>
+                                <tr class="o_zyn_examples_total">
+                                    <th scope="row">Total on delivery</th>
+                                    <td>$59.80 – $63.30<br/><span class="o_zyn_examples_sub">about 15%</span></td>
+                                    <td>$96.30 – $99.80<br/><span class="o_zyn_examples_sub">about 13%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="o_zyn_product_mono mt-3 mb-0">Exchange rate used: 1 € = $1.0894 (European Central Bank, 30 Nov 2026). Percentages are rounded up.</p>
+                </div>
+            </section>
+
+            <!-- Good to know + disclaimer -->
+            <section class="o_zyn_section o_cc o_cc1 pt56 pb80" data-name="Good to know">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">Good to know</h2>
+                    <ul class="o_zyn_page_list">
+                        <li>The carrier may contact you before delivery with the exact amount and a link to pay online.</li>
+                        <li>Paying online before delivery is faster, and with UPS it avoids the $12 pay-at-the-door fee.</li>
+                    </ul>
+                    <div class="o_zyn_import_note o_zyn_page_disclaimer" role="note">
+                        <i class="fa fa-info-circle" role="presentation"/>
+                        <p><strong>These figures are an estimate for guidance only.</strong> The final amount is set by US Customs and the carrier when your parcel arrives, and may change with tariff rules, exchange rates and carrier fees. Last reviewed: December 2026.</p>
+                    </div>
+                    <p class="mb-0"><a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Back to Zynthian V5.1</a></p>
+                </div>
+            </section>
+
+            <!-- Project link (same as the home page) -->
+            <section class="s_zyn_project o_zyn_section o_cc o_cc5 pt72 pb72" data-snippet="s_zyn_project" data-name="Zynthian Project Link">
+                <div class="container">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-8">
+                            <p class="o_zyn_text_xl mb-0">Want to know everything it can play? Instruments, effects and production tools are on the project site.</p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end">
+                            <a href="https://zynthian.org" class="btn btn-outline-secondary">Discover Zynthian</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </t>
+</template>
+
+<record id="page_shipping_us" model="theme.website.page">
+    <field name="view_id" ref="page_shipping_us_view"/>
+    <field name="url">/shipping-to-the-us</field>
+    <field name="is_published" eval="True"/>
+    <field name="website_indexed" eval="True"/>
+    <field name="website_meta_title">Shipping to the United States – Duties and Fees | Zynthian</field>
+    <field name="website_meta_description">What you pay on delivery when ordering a Zynthian from the US: 10% import duty, the US Customs fee and the carrier's handling fee, with two examples.</field>
+</record>
+
+</odoo>

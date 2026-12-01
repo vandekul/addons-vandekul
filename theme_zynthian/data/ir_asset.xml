@@ -31,4 +31,16 @@
     <path>theme_zynthian/static/src/js/s_zyn_buy.js</path>
 </asset>
 
+<asset id="theme_zynthian.product_scss" name="Zynthian product page SCSS">
+    <field name="key">theme_zynthian.product_scss</field>
+    <bundle>web.assets_frontend</bundle>
+    <path>theme_zynthian/static/src/scss/product.scss</path>
+</asset>
+
+<asset id="theme_zynthian.s_zyn_product_js" name="Zynthian product page JS">
+    <field name="key">theme_zynthian.s_zyn_product_js</field>
+    <bundle>web.assets_frontend</bundle>
+    <path>theme_zynthian/static/src/js/s_zyn_product.js</path>
+</asset>
+
 </odoo>
