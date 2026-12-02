@@ -122,6 +122,7 @@
                 per order; approximate).
             </span>
             <a t-if="zyn_import['kind'] == 'us'" href="/shipping-to-the-us" class="o_zyn_import_link">How it works</a>
+            <a t-elif="zyn_import['kind'] == 'gb'" href="/shipping-to-the-uk" class="o_zyn_import_link">How it works</a>
         </p>
     </div>
 </template>

@@ -5,7 +5,7 @@
     "category": "Theme/Retail",
     "summary": "Zynthian, Open Music Instrument, Synthesizer, Audio, DIY, Kits, eCommerce",
     "sequence": 300,
-    "version": "18.0.1.7.3",
+    "version": "18.0.1.7.4",
     "author": "Vandekul",
     "website": "https://github.com/vandekul",
     "license": "LGPL-3",
@@ -22,6 +22,7 @@
         "views/product_attribute_views.xml",
         "views/pages/home_hardware.xml",
         "views/pages/shipping_us.xml",
+        "views/pages/shipping_uk.xml",
     ],
     "images": [
         "static/description/icon.png",

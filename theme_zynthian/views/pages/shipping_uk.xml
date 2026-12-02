@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    "Shipping to the United Kingdom": import VAT and carrier fee paid on
+    delivery, with two examples. Linked from the import note of the product
+    page / cart (theme_zynthian.import_note). Edited from the website builder.
+    Same layout as page_shipping_us_view.
+-->
+<template id="page_shipping_uk_view" name="Shipping to the United Kingdom">
+    <t t-set="additional_title" t-valuef="Shipping to the United Kingdom"/>
+    <t t-call="website.layout">
+        <div id="wrap" class="oe_structure o_zyn_shipping_page">
+
+            <!-- Intro -->
+            <section class="o_zyn_section o_cc o_cc1 pt72 pb40" data-name="Intro">
+                <div class="container o_zyn_narrow">
+                    <p class="o_zyn_kicker h6">Shipping &amp; duties</p>
+                    <h1 class="o_zyn_page_title">Shipping to the United Kingdom</h1>
+                    <p class="o_zyn_lead">We ship from Spain under DAP terms (Delivered At Place). Prices for the UK do not include VAT: the UK import VAT and the carrier's handling fee are paid by you when the parcel enters the UK.</p>
+                    <p class="o_zyn_lead mb-0">In total, expect to pay <strong>around 23–24% of the order value</strong>. Here is where that number comes from.</p>
+                </div>
+            </section>
+
+            <!-- What you pay on delivery -->
+            <section class="o_zyn_section o_cc o_cc1 pt0 pb56" data-name="Breakdown">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">What you pay on delivery</h2>
+                    <div class="o_zyn_fee_list">
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>1. Import VAT</h3>
+                                <p>The standard UK VAT rate, charged on the value of the goods plus the shipping cost.</p>
+                            </div>
+                            <span class="o_zyn_fee_value">20%</span>
+                        </div>
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>2. Customs duty</h3>
+                                <p>No duty for goods of EU origin, thanks to the EU–UK Trade and Cooperation Agreement. The origin statement is on our invoice.</p>
+                            </div>
+                            <span class="o_zyn_fee_value">0%</span>
+                        </div>
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>3. Carrier handling fee</h3>
+                                <p>The carrier pays the VAT to HM Revenue &amp; Customs for you and charges a fee for it.</p>
+                                <ul>
+                                    <li><strong>FedEx:</strong> £12.90 when the VAT is between £43 and £524; 30% of the VAT (minimum £10.50) below £43, 2.5% above £524.</li>
+                                    <li><strong>Other carriers</strong> charge a similar fee: the carrier tells you the exact amount before delivery.</li>
+                                </ul>
+                            </div>
+                            <span class="o_zyn_fee_value">£10.50–12.90</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Two examples -->
+            <section class="o_zyn_section o_cc o_cc1 bg-o-color-3 pt64 pb64" data-name="Examples">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">Two examples</h2>
+                    <div class="o_zyn_examples table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col"/>
+                                    <th scope="col">DIY kit<br/><span class="o_zyn_examples_sub">395 € ≈ £340</span></th>
+                                    <th scope="col">Assembled, RPi 5 8 GB, PSU<br/><span class="o_zyn_examples_sub">730 € ≈ £628</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">Import VAT (20%)</th>
+                                    <td>£67.94</td>
+                                    <td>£125.56</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Customs duty</th>
+                                    <td>£0.00</td>
+                                    <td>£0.00</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Carrier fee (FedEx)</th>
+                                    <td>£12.90</td>
+                                    <td>£12.90</td>
+                                </tr>
+                                <tr class="o_zyn_examples_total">
+                                    <th scope="row">Total on delivery</th>
+                                    <td>£80.84<br/><span class="o_zyn_examples_sub">about 24%</span></td>
+                                    <td>£138.46<br/><span class="o_zyn_examples_sub">about 23%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="o_zyn_product_mono mt-3 mb-0">Exchange rate used: 1 € ≈ £0.86. VAT shown on the goods only: the shipping cost adds 20% of its value. Percentages are rounded up.</p>
+                </div>
+            </section>
+
+            <!-- Good to know + disclaimer -->
+            <section class="o_zyn_section o_cc o_cc1 pt56 pb80" data-name="Good to know">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">Good to know</h2>
+                    <ul class="o_zyn_page_list">
+                        <li>The carrier may contact you before delivery with the exact amount and a link to pay online.</li>
+                        <li>Paying online before delivery is faster: the parcel is released as soon as the VAT is paid.</li>
+                        <li>VAT-registered businesses can usually reclaim the import VAT.</li>
+                    </ul>
+                    <div class="o_zyn_import_note o_zyn_page_disclaimer" role="note">
+                        <i class="fa fa-info-circle" role="presentation"/>
+                        <p><strong>These figures are an estimate for guidance only.</strong> The final amount is set by HM Revenue &amp; Customs and the carrier when your parcel arrives, and may change with tax rules, exchange rates and carrier fees. Last reviewed: December 2026.</p>
+                    </div>
+                    <p class="mb-0"><a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Back to Zynthian V5.1</a></p>
+                </div>
+            </section>
+
+            <!-- Project link (same as the home page) -->
+            <section class="s_zyn_project o_zyn_section o_cc o_cc5 pt72 pb72" data-snippet="s_zyn_project" data-name="Zynthian Project Link">
+                <div class="container">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-8">
+                            <p class="o_zyn_text_xl mb-0">Want to know everything it can play? Instruments, effects and production tools are on the project site.</p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end">
+                            <a href="https://zynthian.org" class="btn btn-outline-secondary">Discover Zynthian</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </t>
+</template>
+
+<record id="page_shipping_uk" model="theme.website.page">
+    <field name="view_id" ref="page_shipping_uk_view"/>
+    <field name="url">/shipping-to-the-uk</field>
+    <field name="is_published" eval="True"/>
+    <field name="website_indexed" eval="True"/>
+    <field name="website_meta_title">Shipping to the United Kingdom – VAT and Fees | Zynthian</field>
+    <field name="website_meta_description">What you pay on delivery when ordering a Zynthian from the UK: 20% import VAT, no customs duty for goods of EU origin and the carrier's handling fee, with two examples.</field>
+</record>
+
+</odoo>

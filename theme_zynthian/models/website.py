@@ -18,11 +18,12 @@ ZYN_SHIP_COUNTRY_KEY = "zyn_ship_country_id"
 # - US: 10% duty + CBP fee (2.77 USD) + carrier handling fee (2.5% of the
 #   duties, at least 17.50 USD); USD converted at 1.09.
 # - GB: 20% import VAT (no duty: goods of EU origin, EU-UK trade agreement)
-#   + carrier handling fee (Royal Mail / couriers, about 12 GBP).
+#   + carrier handling fee (FedEx: 12.90 GBP for 43-524 GBP of VAT, ~15 EUR).
+#   Explained on /shipping-to-the-uk (theme_zynthian.page_shipping_uk_view).
 # Other countries outside the EU: only a notice, no estimate.
 ZYN_IMPORT_COSTS = {
     "US": {"rate": 0.10, "fixed": 2.54, "min_fee": 16.06, "fee_rate": 0.025},
-    "GB": {"rate": 0.20, "fixed": 0.0, "min_fee": 14.0, "fee_rate": 0.0},
+    "GB": {"rate": 0.20, "fixed": 0.0, "min_fee": 15.0, "fee_rate": 0.0},
 }
 
 
