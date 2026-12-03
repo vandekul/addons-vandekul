@@ -87,6 +87,15 @@ class Website(models.Model):
             _logger.exception("theme_zynthian: could not compute the buy block prices")
             return {}
 
+    @api.model
+    def _zyn_price_from_fmt(self, product_template_id):
+        """"from [price]" of the home hero (span.o_zyn_price_from): the kit
+        price for the current visitor (IP / chosen country), rendered on the
+        server so the saved page never holds a visitor's price. False when
+        it cannot be computed: the template then shows its default text."""
+        template = self.env["product.template"].sudo().browse(int(product_template_id)).exists()
+        return self._zyn_buy_block_info_for_request(template).get("kit_price_fmt") or False
+
     def _zyn_buy_block_info(self, product_template):
         """Prices of the buy block (theme_zynthian.s_zyn_buy) for the current
         visitor, with the website tax display (included / excluded) and the

@@ -18,7 +18,7 @@
                     <h1 class="o_zyn_display">Built like an instrument, not like a gadget.</h1>
                     <p class="lead">Sand-blasted, black anodized aluminium case. Machined aluminium knobs. A solid thermal block instead of a fan. And every part designed to work with the software it runs.</p>
                     <p class="o_zyn_buttons">
-                        <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383">395 €</span></a>
+                        <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383" t-out="request and request.env['website']._zyn_price_from_fmt(383)">395.00 €</span></a>
                         <a href="#action" class="btn btn-outline-primary">See it in action</a>
                     </p>
                 </div>

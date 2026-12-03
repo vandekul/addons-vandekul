@@ -124,18 +124,4 @@ publicWidget.registry.ZynthianBuyBlock = publicWidget.Widget.extend({
     },
 });
 
-// "from 395 €" in the hero (and anywhere else): price of the kit for the visitor
-publicWidget.registry.ZynthianPriceFrom = publicWidget.Widget.extend({
-    selector: ".o_zyn_price_from[data-product-template-id]",
-
-    start() {
-        getBuyBlockInfo(parseInt(this.el.dataset.productTemplateId)).then((info) => {
-            if (info && info.kit_price_fmt && !this.isDestroyed()) {
-                this.el.textContent = info.kit_price_fmt;
-            }
-        });
-        return this._super(...arguments);
-    },
-});
-
 export default publicWidget.registry.ZynthianBuyBlock;
