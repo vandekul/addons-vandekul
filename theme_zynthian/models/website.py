@@ -9,6 +9,9 @@ from odoo.tools import format_amount
 _logger = logging.getLogger(__name__)
 
 
+# Mailing list of the assembly service banner (theme_zynthian.assembly_banner)
+ZYN_ASSEMBLY_LIST_PARAM = "theme_zynthian.assembly_mailing_list_id"
+
 # Session key of the shipping country chosen by the visitor on the product page
 ZYN_SHIP_COUNTRY_KEY = "zyn_ship_country_id"
 
@@ -95,6 +98,14 @@ class Website(models.Model):
         it cannot be computed: the template then shows its default text."""
         template = self.env["product.template"].sudo().browse(int(product_template_id)).exists()
         return self._zyn_buy_block_info_for_request(template).get("kit_price_fmt") or False
+
+    @api.model
+    def _zyn_assembly_mailing_list(self):
+        """Mailing list of the assembly service banner (system parameter
+        theme_zynthian.assembly_mailing_list_id); empty: no banner."""
+        list_id = self.env["ir.config_parameter"].sudo().get_param(ZYN_ASSEMBLY_LIST_PARAM)
+        lists = self.env["mailing.list"].sudo()
+        return lists.browse(int(list_id)).exists() if (list_id or "").isdigit() else lists
 
     def _zyn_buy_block_info(self, product_template):
         """Prices of the buy block (theme_zynthian.s_zyn_buy) for the current

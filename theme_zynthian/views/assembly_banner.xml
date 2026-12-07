@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    Banner above the header on every page: the assembly service is coming,
+    visitors can join the mailing list of the system parameter
+    "theme_zynthian.assembly_mailing_list_id" (standard newsletter form of
+    website_mass_mailing). No list, no banner.
+    Turned off with this view (Website > Configuration > ... / debug: views).
+-->
+<template id="assembly_banner" inherit_id="website.layout" name="Zynthian Assembly Service Banner" active="True">
+    <xpath expr="//header[@id='top']" position="before">
+        <t t-set="zyn_assembly_list" t-value="request and request.env['website']._zyn_assembly_mailing_list()"/>
+        <div t-if="not no_header and zyn_assembly_list" id="o_zyn_assembly_banner" class="o_zyn_assembly_banner d-print-none" role="region" aria-label="Assembly service">
+            <div class="container o_zyn_assembly_banner_inner">
+                <p class="o_zyn_assembly_banner_text">
+                    <strong>Assembly service coming soon.</strong>
+                    We'll build and test your Zynthian for you. Join the list and we'll let you know when it's ready.
+                </p>
+                <div class="s_newsletter_subscribe_form s_newsletter_list js_subscribe o_zyn_assembly_banner_form" t-att-data-list-id="zyn_assembly_list.id" data-name="Newsletter Form">
+                    <div class="js_subscribed_wrap d-none">
+                        <p class="o_zyn_assembly_banner_thanks"><i class="fa fa-check-circle-o" role="presentation"/> Thanks! We'll let you know.</p>
+                    </div>
+                    <div class="js_subscribe_wrap">
+                        <div class="input-group">
+                            <input type="email" name="email" class="js_subscribe_value form-control" placeholder="your@email.com" aria-label="Your email"/>
+                            <a role="button" href="#" class="btn js_subscribe_btn o_submit">Notify me</a>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="o_zyn_assembly_banner_close" aria-label="Close" title="Close"><i class="fa fa-times" role="presentation"/></button>
+            </div>
+        </div>
+    </xpath>
+</template>
+
+</odoo>

@@ -43,4 +43,16 @@
     <path>theme_zynthian/static/src/js/s_zyn_product.js</path>
 </asset>
 
+<asset id="theme_zynthian.assembly_banner_scss" name="Zynthian assembly service banner SCSS">
+    <field name="key">theme_zynthian.assembly_banner_scss</field>
+    <bundle>web.assets_frontend</bundle>
+    <path>theme_zynthian/static/src/scss/assembly_banner.scss</path>
+</asset>
+
+<asset id="theme_zynthian.assembly_banner_js" name="Zynthian assembly service banner JS">
+    <field name="key">theme_zynthian.assembly_banner_js</field>
+    <bundle>web.assets_frontend</bundle>
+    <path>theme_zynthian/static/src/js/assembly_banner.js</path>
+</asset>
+
 </odoo>
