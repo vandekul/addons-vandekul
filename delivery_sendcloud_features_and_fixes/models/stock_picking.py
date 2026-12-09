@@ -2,6 +2,7 @@
 # License OPL-1 (https://www.odoo.com/documentation/16.0/legal/licenses.html#odoo-apps).
 
 import logging
+import math
 from types import SimpleNamespace
 
 from odoo import _, models
@@ -17,11 +18,11 @@ class StockPicking(models.Model):
     # Pes                                                                 #
     # ------------------------------------------------------------------ #
 
-    def _sendcloud_product_billable_weight(self, product):
-        """Pes facturable d'una unitat en kg (el mateix que fa servir la
-        comanda): el més gran entre el real (per a un KIT, el pes del KIT o
-        la suma dels components) i el volumètric."""
-        return self._sendcloud_convert_weight_to_kg(product._get_sendcloud_unit_weight())
+    def _sendcloud_product_real_weight(self, product):
+        """Pes real d'una unitat en kg (per a un KIT, el pes del KIT o la
+        suma dels components). És el pes que es declara als elements del
+        paquet (duana); el volumètric només compta per al pes del paquet."""
+        return self._sendcloud_convert_weight_to_kg(product._get_sendcloud_real_weight())
 
     def _sendcloud_check_collo_weight(self, weight):
         # El pes de la comanda ja és el facturable (real o volumètric, el més gran)
@@ -30,6 +31,39 @@ class StockPicking(models.Model):
             self.shipping_weight = order_weight
             weight = order_weight
         return super()._sendcloud_check_collo_weight(weight=weight)
+
+    def _prepare_sendcloud_parcels_from_picking(self):
+        vals_list = super()._prepare_sendcloud_parcels_from_picking()
+        for vals in vals_list:
+            self._sendcloud_fit_items_to_parcel_weight(vals)
+        return vals_list
+
+    def _sendcloud_fit_items_to_parcel_weight(self, vals):
+        """Sendcloud rebutja el paquet si el pes dels elements declarats
+        supera el pes del paquet ("parcel_items_weight"). El pes del paquet
+        és el facturable (el que paga el client i defineix la franja) i no es
+        toca: si per arrodoniments els elements el superen, es treu la
+        diferència dels elements més pesants."""
+        items = vals.get("parcel_items") or []
+        parcel_weight = vals.get("weight") or 0.0
+        excess = round(sum(i["weight"] * i["quantity"] for i in items) - parcel_weight, 3)
+        if excess <= 0 or not parcel_weight:
+            return vals
+        _logger.info(
+            "SENDCLOUD %s: declared items exceed parcel weight %s by %s kg, adjusted",
+            vals.get("order_number"), parcel_weight, excess,
+        )
+        for item in sorted(items, key=lambda i: i["weight"] * i["quantity"], reverse=True):
+            qty = item["quantity"] or 1
+            # reducció per unitat arrodonida cap amunt a grams, deixant 1 g
+            per_unit = min(math.ceil(round(excess * 1000) / qty) / 1000, item["weight"] - 0.001)
+            if per_unit <= 0:
+                continue
+            item["weight"] = round(item["weight"] - per_unit, 3)
+            excess = round(excess - per_unit * qty, 3)
+            if excess <= 0:
+                break
+        return vals
 
     # ------------------------------------------------------------------ #
     # Elements del paquet (parcel_items)                                  #
@@ -107,7 +141,7 @@ class StockPicking(models.Model):
         """Element únic per a un KIT a partir de la seva línia de venda."""
         kit = sale_line.product_id
         quantity = int(sale_line.product_uom_qty)
-        weight = self._sendcloud_product_billable_weight(kit)
+        weight = self._sendcloud_product_real_weight(kit)
         price = float_round(self._sendcloud_sale_line_unit_value(sale_line), precision_digits=2)
 
         # Parcel items (mandatory); weight i value són per unitat
