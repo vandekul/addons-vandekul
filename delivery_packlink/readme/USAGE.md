@@ -27,6 +27,22 @@ and its reference is stored as tracking reference. When customs are needed,
 a customs invoice is created first with one line per shipped product and
 linked to the shipment.
 
+## Managing the shipment from the delivery order
+
+Next to the tracking reference of a delivery order:
+
+- *Update from Packlink PRO* reads the shipment whose reference is in the
+  tracking reference and rewrites the Packlink PRO data of the delivery order
+  (service, package, weight, price and customs).
+- *New Packlink PRO draft* creates a new draft from the current data of the
+  sale order, removes the labels and customs invoices downloaded for the
+  previous shipment and keeps the new shipment.
+- *Delete Packlink PRO draft* deletes the draft in Packlink PRO and removes its
+  data and downloaded documents from the delivery order. Paid shipments are
+  not deleted.
+
+The previous data is always kept in the chatter and in the server log.
+
 ## Documents
 
 - *Packlink PRO Label* downloads the shipping label of the shipment.

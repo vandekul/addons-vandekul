@@ -474,6 +474,191 @@ class TestDeliveryPacklink(TransactionCase):
         self.assertEqual(items[0]["item_value"]["value"], 80.0)
         self.assertEqual(items[0]["description"], "Synth Kit - No commercial value")
 
+    def test_update_from_packlink(self):
+        """The Packlink PRO data of a delivery order is rewritten from the
+        shipment of its tracking reference, even without a carrier yet."""
+        order = self._create_order(self.customer_us)
+        picking = order.picking_ids
+        picking.write({"carrier_id": False, "carrier_tracking_ref": " ES2026PRO1 "})
+        details = {
+            "packlink_reference": "ES2026PRO1",
+            "source": order.name,
+            "state": "IN_TRANSIT",
+            "carrier": "Fedex",
+            "service": "Regional Economy",
+            "service_id": "23391",
+            "packages": [
+                {"length": 30.0, "height": 27.0, "width": 14.0, "weight": 2.268}
+            ],
+            "price": {"base_price": 19.79},
+            "currency": "EUR",
+            "has_customs": True,
+            "customs": {"customs_invoice_id": "customs-9"},
+            "trackings": ["380233286806"],
+            "estimated_delivery_date": "2026/04/10",
+        }
+        with mock.patch(f"{REQUESTS}.get", return_value=FakeResponse(details)) as get:
+            picking.packlink_pro_update_from_packlink()
+        self.assertEqual(get.call_args.kwargs["url"], f"{API}/v1/shipments/ES2026PRO1")
+        self.assertEqual(picking.carrier_id, self.carrier)
+        self.assertEqual(picking.carrier_tracking_ref, "ES2026PRO1")
+        self.assertEqual(picking.packlink_pro_reference, "ES2026PRO1")
+        self.assertEqual(
+            picking.packlink_pro_service_selected, "Fedex Regional Economy"
+        )
+        self.assertEqual(picking.packlink_pro_service_selected_id, 23391)
+        self.assertEqual(picking.packlink_pro_weight, 2.268)
+        self.assertEqual(picking.packlink_pro_height, 27.0)
+        self.assertEqual(picking.carrier_price, 19.79)
+        self.assertTrue(picking.packlink_pro_customs_required)
+        self.assertEqual(picking.packlink_pro_customs_invoice_id, "customs-9")
+        self.assertIn("IN_TRANSIT", picking.message_ids[0].body)
+        # A shipment of another order is applied but flagged
+        details["source"] = "SO999"
+        with mock.patch(f"{REQUESTS}.get", return_value=FakeResponse(details)):
+            picking.packlink_pro_update_from_packlink()
+        self.assertIn("SO999", picking.message_ids[0].body)
+
+    def test_update_from_packlink_without_reference(self):
+        picking = self._create_order(self.customer_us).picking_ids
+        picking.carrier_tracking_ref = False
+        with self.assertRaises(UserError):
+            picking.packlink_pro_update_from_packlink()
+
+    def test_new_draft(self):
+        """A new draft is always a draft, replaces the shipment data of the
+        delivery order and keeps the previous data in the chatter."""
+        self.carrier.packlink_pro_draft = False
+        order = self._create_order(self.customer_us)
+        picking = order.picking_ids
+        picking.write(
+            {
+                "carrier_id": self.carrier.id,
+                "carrier_tracking_ref": "ES2026PROOLD",
+                "packlink_pro_reference": "ES2026PROOLD",
+                "carrier_price": 99.0,
+            }
+        )
+        picking._action_done()
+        old_docs = self._attach_documents(picking)
+        calls = []
+        post, get = self._api_mock(calls)
+        with (
+            mock.patch(f"{REQUESTS}.post", side_effect=post),
+            mock.patch(f"{REQUESTS}.get", side_effect=get),
+        ):
+            picking.packlink_pro_new_draft()
+        self.assertFalse(old_docs.exists())
+        urls = [url for _method, url, _data in calls]
+        self.assertIn(f"{API}/v1/shipments", urls)
+        self.assertNotIn(f"{API}/v1/orders", urls)
+        self.assertEqual(picking.carrier_tracking_ref, "ES2026PRO0000000001")
+        self.assertEqual(picking.packlink_pro_reference, "ES2026PRO0000000001")
+        self.assertEqual(picking.carrier_price, 12.5)
+        self.assertEqual(order.packlink_pro_service_selected_id, 2)
+        body = picking.message_ids[0].body
+        self.assertIn("ES2026PROOLD", body)
+        self.assertIn("ES2026PRO0000000001", body)
+        self.assertIn("99.0", body)
+        self.assertIn("label-old.pdf", body)
+
+    def _attach_documents(self, picking):
+        return self.env["ir.attachment"].create(
+            [
+                {
+                    "name": name,
+                    "res_model": picking._name,
+                    "res_id": picking.id,
+                    "raw": b"%PDF-1.4",
+                }
+                for name in ("label-old.pdf", "customs-old.pdf")
+            ]
+        )
+
+    def _draft_picking(self, state):
+        order = self._create_order(self.customer_us)
+        picking = order.picking_ids
+        picking.write(
+            {
+                "carrier_id": self.carrier.id,
+                "carrier_tracking_ref": "ES2026PRODRAFT",
+                "packlink_pro_reference": "ES2026PRODRAFT",
+                "packlink_pro_service_selected": "Fedex Economy",
+                "packlink_pro_service_selected_id": 7,
+                "packlink_pro_weight": 2.0,
+                "packlink_pro_customs_invoice_id": "customs-1",
+                "carrier_price": 19.0,
+            }
+        )
+        details = FakeResponse({"state": state})
+        return picking, details
+
+    def test_delete_draft(self):
+        """Deleting a draft deletes it in Packlink PRO and removes its data and
+        documents from the delivery order, keeping them in the chatter."""
+        picking, details = self._draft_picking("AWAITING_COMPLETION")
+        docs = self._attach_documents(picking)
+        deleted = FakeResponse(
+            {"shipments": [{"status": "OK", "reference": "ES2026PRODRAFT"}]}
+        )
+        with (
+            mock.patch(f"{REQUESTS}.get", return_value=details),
+            mock.patch(f"{REQUESTS}.delete", return_value=deleted) as delete,
+        ):
+            picking.packlink_pro_delete_draft()
+        self.assertEqual(
+            delete.call_args.kwargs["url"], f"{API}/v1/shipments/ES2026PRODRAFT"
+        )
+        self.assertFalse(docs.exists())
+        self.assertFalse(picking.carrier_tracking_ref)
+        self.assertFalse(picking.packlink_pro_reference)
+        self.assertFalse(picking.packlink_pro_service_selected_id)
+        self.assertFalse(picking.packlink_pro_customs_invoice_id)
+        self.assertEqual(picking.carrier_price, 0.0)
+        self.assertEqual(picking.carrier_id, self.carrier)
+        body = picking.message_ids[0].body
+        self.assertIn("ES2026PRODRAFT", body)
+        self.assertIn("Fedex Economy", body)
+        self.assertIn("19.0", body)
+        self.assertIn("customs-old.pdf", body)
+
+    def test_delete_draft_missing(self):
+        """A draft already deleted in Packlink PRO is only removed in Odoo."""
+        picking, _details = self._draft_picking("AWAITING_COMPLETION")
+        with (
+            mock.patch(f"{REQUESTS}.get", return_value=FakeResponse({}, 404)),
+            mock.patch(f"{REQUESTS}.delete") as delete,
+        ):
+            picking.packlink_pro_delete_draft()
+        delete.assert_not_called()
+        self.assertFalse(picking.carrier_tracking_ref)
+        self.assertIn("no longer exists", picking.message_ids[0].body)
+
+    def test_delete_draft_not_draft(self):
+        """A paid shipment is not deleted."""
+        picking, details = self._draft_picking("IN_TRANSIT")
+        with (
+            mock.patch(f"{REQUESTS}.get", return_value=details),
+            mock.patch(f"{REQUESTS}.delete") as delete,
+            self.assertRaises(UserError),
+        ):
+            picking.packlink_pro_delete_draft()
+        delete.assert_not_called()
+        self.assertEqual(picking.carrier_tracking_ref, "ES2026PRODRAFT")
+
+    def test_delete_draft_refused(self):
+        """A deletion refused by Packlink PRO keeps the delivery order data."""
+        picking, details = self._draft_picking("AWAITING_COMPLETION")
+        refused = FakeResponse(
+            {"status": "KO", "shipments": [{"status": "KO", "message": "Nope"}]}
+        )
+        with (
+            mock.patch(f"{REQUESTS}.get", return_value=details),
+            mock.patch(f"{REQUESTS}.delete", return_value=refused),
+            self.assertRaisesRegex(UserError, "Nope"),
+        ):
+            picking.packlink_pro_delete_draft()
+
     def test_get_label_and_customs(self):
         order = self._create_order(self.customer_us)
         picking = order.picking_ids

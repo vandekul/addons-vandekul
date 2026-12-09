@@ -3,7 +3,7 @@
 {
     "name": "Delivery Packlink PRO",
     "summary": "Delivery Carrier implementation for Packlink PRO using their API",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.3.0",
     "category": "Inventory/Delivery",
     "website": "https://github.com/OCA/delivery-carrier",
     "author": "Susanna Fort, Odoo Community Association (OCA)",

@@ -41,13 +41,17 @@ class PacklinkProRequest:
         try:
             if request_type == "GET":
                 res = requests.get(url=url, headers=self.headers, timeout=TIMEOUT)
+            elif request_type == "DELETE":
+                res = requests.delete(url=url, headers=self.headers, timeout=TIMEOUT)
             elif request_type == "POST":
                 res = requests.post(
                     url=url, headers=self.headers, json=data or {}, timeout=TIMEOUT
                 )
             else:
                 raise UserError(
-                    self.env._("Unsupported request type, use 'GET' or 'POST'.")
+                    self.env._(
+                        "Unsupported request type, use 'GET', 'POST' or 'DELETE'."
+                    )
                 )
         except requests.exceptions.Timeout as error:
             raise UserError(
@@ -80,9 +84,30 @@ class PacklinkProRequest:
     def post_create_order(self, vals):
         return self._send_api_request("POST", self.urls["create_order"], vals).json()
 
-    def get_shipment_details(self, reference):
+    def get_shipment_details(self, reference, missing_ok=False):
+        """Return the shipment details, or None when ``missing_ok`` and the
+        shipment does not exist in Packlink PRO."""
         url = self.urls["shipment_detail"].format(reference=reference)
+        if missing_ok:
+            res = requests.get(url=url, headers=self.headers, timeout=TIMEOUT)
+            if res.status_code == 404:
+                return None
         return self._send_api_request("GET", url).json()
+
+    def delete_shipment(self, reference):
+        """Delete a shipment that is still a draft."""
+        url = self.urls["shipment_detail"].format(reference=reference)
+        result = self._send_api_request("DELETE", url).json()
+        shipments = result.get("shipments") or [{}]
+        if "KO" in (result.get("status"), shipments[0].get("status")):
+            raise UserError(
+                self.env._("Packlink PRO could not delete shipment %(ref)s: %(msg)s")
+                % {
+                    "ref": reference,
+                    "msg": shipments[0].get("message") or result,
+                }
+            )
+        return result
 
     def get_label(self, reference):
         """Download the first label PDF of a shipment."""

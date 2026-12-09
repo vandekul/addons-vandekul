@@ -4,6 +4,8 @@ import base64
 import logging
 import re
 
+from markupsafe import Markup
+
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
@@ -13,6 +15,9 @@ _logger = logging.getLogger(__name__)
 
 # Packlink only returns the carrier's generic tracking page: build a direct link
 # with the tracking number for the most common carriers.
+# States of a Packlink PRO shipment that has not been paid yet
+PACKLINK_DRAFT_STATES = ("AWAITING_COMPLETION", "READY_TO_PURCHASE")
+
 PACKLINK_TRACKING_URLS = {
     "fedex": "https://www.fedex.com/fedextrack/?trknbr={}",
     "ups": "https://www.ups.com/track?tracknum={}",
@@ -580,6 +585,7 @@ class DeliveryCarrier(models.Model):
                 "packlink_pro_customs_required": bool(service.get("customs_required")),
             }
         )
+        return service
 
     def packlink_pro_rate_shipment(self, order):
         # Do not write on the order here: the website checkout asks the rate of
@@ -610,66 +616,232 @@ class DeliveryCarrier(models.Model):
             "warning_message": False,
         }
 
+    def _packlink_send_picking(self, request, picking, draft):
+        """Create the Packlink PRO shipment of a delivery order.
+
+        :param bool draft: create a draft to be paid in Packlink PRO instead of
+            a paid order
+        :return: (shipment reference, price)
+        """
+        # The package is built from the sale order (see _packlink_shipping_lines)
+        order = self._packlink_get_order(picking)
+        if not order:
+            raise UserError(
+                _("Delivery order %s has no sale order to ship.") % picking.name
+            )
+        if not order.packlink_pro_service_selected_id:
+            self._packlink_store_service(order)
+        length, height, width, weight = self._prepare_order_package(order)
+        picking.write(
+            {
+                "packlink_pro_length": length,
+                "packlink_pro_height": height,
+                "packlink_pro_width": width,
+                "packlink_pro_weight": weight,
+                "packlink_pro_customs_required": order.packlink_pro_customs_required,
+                "packlink_pro_customs_invoice_id": False,
+                "packlink_pro_service_selected": order.packlink_pro_service_selected,
+                "packlink_pro_service_selected_id": (
+                    order.packlink_pro_service_selected_id
+                ),
+            }
+        )
+        vals = self._prepare_vals_create_draft(order, picking, weight)
+        if self._packlink_needs_customs(request, picking):
+            customs_vals = self._prepare_customs_invoice_vals(order, picking, weight)
+            picking.write(
+                {
+                    "packlink_pro_customs_required": True,
+                    "packlink_pro_customs_invoice_id": request.post_customs_invoice(
+                        customs_vals
+                    ),
+                }
+            )
+            vals["has_customs"] = True
+            vals["customs"] = {
+                "customs_invoice_id": picking.packlink_pro_customs_invoice_id
+            }
+        if draft:
+            result = request.post_create_draft(vals)
+            reference = result["reference"]
+            details = request.get_shipment_details(reference)
+            price = (details.get("price") or {}).get("base_price")
+        else:
+            result = request.post_create_order({"shipments": [vals]})
+            shipment = result["shipments"][0]
+            reference = shipment["shipment_reference"]
+            price = shipment.get("total_price")
+        picking.packlink_pro_reference = reference
+        return reference, price or 0.0
+
     def packlink_pro_send_shipping(self, pickings):
         res = []
         request = PacklinkProRequest(self)
         for picking in pickings.filtered(lambda p: p.picking_type_code == "outgoing"):
-            # The package is built from the sale order (see _packlink_shipping_lines)
-            order = self._packlink_get_order(picking)
-            if order and not order.packlink_pro_service_selected_id:
-                self._packlink_store_service(order)
-            length, height, width, weight = self._prepare_order_package(order)
-            picking.write(
-                {
-                    "packlink_pro_length": length,
-                    "packlink_pro_height": height,
-                    "packlink_pro_width": width,
-                    "packlink_pro_weight": weight,
-                    "packlink_pro_customs_required": (
-                        order.packlink_pro_customs_required
-                    ),
-                    "packlink_pro_service_selected": (
-                        order.packlink_pro_service_selected
-                    ),
-                    "packlink_pro_service_selected_id": (
-                        order.packlink_pro_service_selected_id
-                    ),
-                }
+            reference, price = self._packlink_send_picking(
+                request, picking, self.packlink_pro_draft
             )
-            vals = self._prepare_vals_create_draft(order, picking, weight)
-            if self._packlink_needs_customs(request, picking):
-                customs_vals = self._prepare_customs_invoice_vals(
-                    order, picking, weight
-                )
-                picking.write(
-                    {
-                        "packlink_pro_customs_required": True,
-                        "packlink_pro_customs_invoice_id": request.post_customs_invoice(
-                            customs_vals
-                        ),
-                    }
-                )
-                vals["has_customs"] = True
-                vals["customs"] = {
-                    "customs_invoice_id": picking.packlink_pro_customs_invoice_id
-                }
-            if self.packlink_pro_draft:
-                result = request.post_create_draft(vals)
-                picking.packlink_pro_reference = result["reference"]
-                details = request.get_shipment_details(picking.packlink_pro_reference)
-                price = (details.get("price") or {}).get("base_price")
-            else:
-                result = request.post_create_order({"shipments": [vals]})
-                shipment = result["shipments"][0]
-                picking.packlink_pro_reference = shipment["shipment_reference"]
-                price = shipment.get("total_price")
-            res.append(
-                {
-                    "exact_price": price or 0.0,
-                    "tracking_number": picking.packlink_pro_reference,
-                }
-            )
+            res.append({"exact_price": price, "tracking_number": reference})
         return res
+
+    def _packlink_picking_summary(self, picking):
+        """Packlink PRO data of a delivery order, to keep it in the chatter."""
+        fields_list = [
+            "carrier_tracking_ref",
+            "packlink_pro_reference",
+            "packlink_pro_service_selected",
+            "packlink_pro_service_selected_id",
+            "packlink_pro_length",
+            "packlink_pro_height",
+            "packlink_pro_width",
+            "packlink_pro_weight",
+            "carrier_price",
+            "packlink_pro_customs_required",
+            "packlink_pro_customs_invoice_id",
+        ]
+        return [
+            (picking._fields[name].get_description(self.env)["string"], picking[name])
+            for name in fields_list
+        ]
+
+    @staticmethod
+    def _packlink_display(value):
+        if isinstance(value, bool) and not value:
+            return "-"
+        return value
+
+    def packlink_pro_new_draft(self, picking):
+        """Create a new Packlink PRO draft for a delivery order from its current
+        data. The previous data is kept in the chatter and the delivery order
+        keeps the new shipment."""
+        previous = self._packlink_picking_summary(picking)
+        _logger.info(
+            "Packlink PRO: new draft for %s, previous data: %s", picking.name, previous
+        )
+        order = self._packlink_get_order(picking)
+        # The service saved on the order may no longer be offered
+        service = self._packlink_store_service(order) if order else {}
+        # Documents of the previous shipment must not be used for the new one
+        removed = self._packlink_remove_documents(picking)
+        request = PacklinkProRequest(self)
+        reference, price = self._packlink_send_picking(request, picking, draft=True)
+        # Packlink PRO prices a draft only once it is completed: use the quote
+        price = price or (service.get("price") or {}).get("base_price") or 0.0
+        picking.write({"carrier_tracking_ref": reference, "carrier_price": price})
+        current = self._packlink_picking_summary(picking)
+        _logger.info(
+            "Packlink PRO: new draft %s for %s, data: %s",
+            reference,
+            picking.name,
+            current,
+        )
+        rows = Markup("").join(
+            Markup("<li>%s: %s &rarr; %s</li>")
+            % (label, self._packlink_display(old), self._packlink_display(new))
+            for (label, old), (_label, new) in zip(previous, current, strict=True)
+        )
+        picking.message_post(
+            body=Markup("<p>%s</p><ul>%s</ul>%s")
+            % (
+                _("New Packlink PRO draft %s created. Previous and new data:")
+                % reference,
+                rows,
+                self._packlink_removed_documents_note(removed),
+            )
+        )
+        return reference
+
+    def _packlink_remove_documents(self, picking):
+        """Delete the Packlink PRO labels and customs invoices downloaded on a
+        delivery order and return their names."""
+        attachments = self.env["ir.attachment"].search(
+            [
+                ("res_model", "=", picking._name),
+                ("res_id", "=", picking.id),
+                "|",
+                ("name", "=like", "label-%.pdf"),
+                ("name", "=like", "customs-%.pdf"),
+            ]
+        )
+        names = attachments.mapped("name")
+        if attachments:
+            _logger.info(
+                "Packlink PRO: documents removed from %s: %s", picking.name, names
+            )
+            attachments.unlink()
+        return names
+
+    @staticmethod
+    def _packlink_removed_documents_note(names):
+        if not names:
+            return Markup("")
+        return Markup("<p>%s</p>") % (_("Documents removed: %s") % ", ".join(names))
+
+    def packlink_pro_delete_draft(self, picking):
+        """Delete the Packlink PRO draft of a delivery order together with its
+        Packlink PRO data and downloaded documents."""
+        reference = (
+            picking.carrier_tracking_ref or picking.packlink_pro_reference or ""
+        ).strip()
+        if not reference:
+            raise UserError(
+                _("Delivery order %s has no Packlink PRO shipment.") % picking.name
+            )
+        request = PacklinkProRequest(self)
+        details = request.get_shipment_details(reference, missing_ok=True)
+        state = details and details.get("state")
+        if details is not None and state not in PACKLINK_DRAFT_STATES:
+            raise UserError(
+                _(
+                    "Packlink PRO shipment %(reference)s is not a draft (status "
+                    "%(state)s) and cannot be deleted from Odoo."
+                )
+                % {"reference": reference, "state": state or "-"}
+            )
+        previous = self._packlink_picking_summary(picking)
+        _logger.info(
+            "Packlink PRO: deleting draft %s of %s, previous data: %s",
+            reference,
+            picking.name,
+            previous,
+        )
+        if details is None:
+            message = _(
+                "Packlink PRO shipment %s no longer exists in Packlink PRO. Its "
+                "data was removed. Previous data:"
+            )
+        else:
+            request.delete_shipment(reference)
+            message = _("Packlink PRO draft %s deleted. Previous data:")
+        removed = self._packlink_remove_documents(picking)
+        picking.write(
+            {
+                "carrier_tracking_ref": False,
+                "packlink_pro_reference": False,
+                "packlink_pro_service_selected": False,
+                "packlink_pro_service_selected_id": 0,
+                "packlink_pro_length": 0.0,
+                "packlink_pro_height": 0.0,
+                "packlink_pro_width": 0.0,
+                "packlink_pro_weight": 0.0,
+                "carrier_price": 0.0,
+                "packlink_pro_customs_required": False,
+                "packlink_pro_customs_invoice_id": False,
+            }
+        )
+        rows = Markup("").join(
+            Markup("<li>%s: %s</li>") % (label, self._packlink_display(old))
+            for label, old in previous
+        )
+        picking.message_post(
+            body=Markup("<p>%s</p><ul>%s</ul>%s")
+            % (
+                message % reference,
+                rows,
+                self._packlink_removed_documents_note(removed),
+            )
+        )
+        return reference
 
     def packlink_pro_get_tracking_link(self, picking):
         details = PacklinkProRequest(self).get_shipment_details(
@@ -682,6 +854,80 @@ class DeliveryCarrier(models.Model):
                 if key in carrier:
                     return url.format(trackings[0])
         return details.get("tracking_url")
+
+    def _packlink_picking_vals_from_details(self, details):
+        """Delivery order values from the Packlink PRO shipment details."""
+        packages = details.get("packages") or [{}]
+        service_info = details.get("service_info") or {}
+        carrier_name = details.get("carrier") or service_info.get("carrier_name")
+        service_name = details.get("service") or service_info.get("name")
+        service_id = details.get("service_id") or service_info.get("id")
+        price = (details.get("price") or {}).get("base_price")
+        vals = {
+            "carrier_id": self.id,
+            "packlink_pro_reference": details.get("packlink_reference"),
+            "packlink_pro_service_selected": " ".join(
+                filter(None, [carrier_name, service_name])
+            ),
+            "packlink_pro_service_selected_id": int(service_id)
+            if str(service_id or "").isdigit()
+            else 0,
+            "packlink_pro_length": packages[0].get("length") or 0.0,
+            "packlink_pro_height": packages[0].get("height") or 0.0,
+            "packlink_pro_width": packages[0].get("width") or 0.0,
+            "packlink_pro_weight": sum(p.get("weight") or 0.0 for p in packages),
+            "packlink_pro_customs_required": bool(details.get("has_customs")),
+            "packlink_pro_customs_invoice_id": (details.get("customs") or {}).get(
+                "customs_invoice_id"
+            )
+            or False,
+        }
+        if price is not None:
+            vals["carrier_price"] = price
+        return vals
+
+    def packlink_pro_update_picking(self, picking):
+        """Rewrite the Packlink PRO data of a delivery order from the shipment
+        whose reference is in its tracking reference."""
+        reference = (picking.carrier_tracking_ref or "").strip()
+        if not reference:
+            raise UserError(
+                _("Enter the Packlink PRO reference in the Tracking Reference field.")
+            )
+        details = PacklinkProRequest(self).get_shipment_details(reference)
+        vals = self._packlink_picking_vals_from_details(details)
+        vals["carrier_tracking_ref"] = reference
+        picking.write(vals)
+        source = details.get("source")
+        lines = [
+            _("Data updated from Packlink PRO shipment %s.") % reference,
+            _("Status: %s") % (details.get("state") or "-"),
+            _("Service: %s") % (vals["packlink_pro_service_selected"] or "-"),
+            _("Carrier tracking number: %s")
+            % (", ".join(details.get("trackings") or []) or "-"),
+            _("Price: %(price)s %(currency)s")
+            % {
+                "price": vals.get("carrier_price", "-"),
+                "currency": details.get("currency") or "",
+            },
+            _("Estimated delivery date: %s")
+            % (details.get("estimated_delivery_date") or "-"),
+        ]
+        # Shipments created on the Packlink PRO website have "PRO" as source
+        if (
+            source
+            and source != details.get("platform")
+            and source not in (picking.origin or "", picking.name)
+        ):
+            lines.append(
+                _(
+                    "Warning: this Packlink PRO shipment was created for %(source)s, "
+                    "not for %(origin)s."
+                )
+                % {"source": source, "origin": picking.origin or picking.name}
+            )
+        picking.message_post(body=Markup("<br/>").join(lines))
+        return details
 
     def packlink_pro_cancel_shipment(self, pickings):
         raise UserError(

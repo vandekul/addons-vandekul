@@ -18,6 +18,34 @@
                     invisible="not carrier_tracking_ref or delivery_type != 'packlink_pro' or state != 'done'"
                 />
             </xpath>
+            <xpath expr="//div[@name='tracking']" position="inside">
+                <button
+                    name="packlink_pro_new_draft"
+                    string="New Packlink PRO draft"
+                    type="object"
+                    class="oe_link"
+                    icon="fa-plus"
+                    confirm="A new draft will be created in Packlink PRO with the current data of this delivery order. The previous data is kept in the chatter. Continue?"
+                    invisible="delivery_type != 'packlink_pro' or state != 'done'"
+                />
+                <button
+                    name="packlink_pro_delete_draft"
+                    string="Delete Packlink PRO draft"
+                    type="object"
+                    class="oe_link text-danger"
+                    icon="fa-trash"
+                    confirm="The Packlink PRO draft will be deleted in Packlink PRO, and its data and downloaded label and customs documents will be removed from this delivery order. The previous data is kept in the chatter. Continue?"
+                    invisible="not carrier_tracking_ref or delivery_type != 'packlink_pro'"
+                />
+                <button
+                    name="packlink_pro_update_from_packlink"
+                    string="Update from Packlink PRO"
+                    type="object"
+                    class="oe_link"
+                    icon="fa-refresh"
+                    invisible="not carrier_tracking_ref or picking_type_code != 'outgoing' or (carrier_id and delivery_type != 'packlink_pro')"
+                />
+            </xpath>
             <xpath expr="//group[@name='carrier_data']" position="inside">
                 <field
                     name="packlink_pro_reference"
