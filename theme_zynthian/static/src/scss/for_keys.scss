@@ -1,0 +1,296 @@
+//------------------------------------------------------------------------------
+// Zynthian theme - "For keyboard players" page (/for-keys).
+// Builds on the home page pieces (.o_zyn_section, .o_zyn_kicker, .o_zyn_display).
+//------------------------------------------------------------------------------
+
+$zyn-keys-red: o-color('o-color-1');       // #862121
+$zyn-keys-black: o-color('o-color-5');     // #0D0A0B
+$zyn-keys-mono: 'IBM Plex Mono', monospace;
+$zyn-keys-display: 'Space Grotesk', $font-family-base;
+$zyn-keys-line: rgba(#000000, .08);
+
+.o_zyn_keys_page {
+    .o_zyn_keys_mono {
+        font-family: $zyn-keys-mono;
+        font-size: 1rem;
+        line-height: 1.8;
+    }
+
+    .o_zyn_keys_measure {
+        max-width: 47.5rem;
+    }
+
+    .o_zyn_keys_small {
+        font-size: .875rem;
+        line-height: 1.7;
+    }
+
+    .o_zyn_keys_img {
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        height: auto;
+    }
+
+    .s_zyn_hero .o_zyn_keys_img {
+        aspect-ratio: 4 / 3;
+    }
+
+    // Sound demos ------------------------------------------------------------
+    .o_zyn_keys_sounds {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 18.75rem)"}, 1fr));
+        gap: 1rem;
+    }
+
+    .o_zyn_keys_sounds_single {
+        margin-top: 1.25rem;
+        max-width: 35rem;
+    }
+
+    .o_zyn_keys_sound {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.125rem;
+        background: #FFFFFF;
+        border: 1px solid $zyn-keys-line;
+
+        audio {
+            display: none;
+        }
+    }
+
+    .o_zyn_keys_play {
+        flex: none;
+        width: 3rem;
+        height: 3rem;
+        border: 0;
+        background: $zyn-keys-black;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color .15s;
+
+        &:hover,
+        &.o_zyn_playing {
+            background: $zyn-keys-red;
+        }
+
+        &:focus-visible {
+            outline: 3px solid $zyn-keys-red;
+            outline-offset: 2px;
+        }
+    }
+
+    .o_zyn_keys_sound_name {
+        margin: 0;
+        font-family: $zyn-keys-display;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: $zyn-keys-black;
+    }
+
+    .o_zyn_keys_sound_note {
+        margin: 0;
+        font-family: $zyn-keys-mono;
+        font-size: .8125rem;
+        line-height: 1.5;
+    }
+
+    // Waitlist ---------------------------------------------------------------
+    .o_zyn_keys_checks {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: .625rem;
+        color: $zyn-keys-black;
+        line-height: 1.6;
+
+        li {
+            position: relative;
+            padding-left: 2.125rem;
+
+            &::before {
+                content: "";
+                position: absolute;
+                left: .25rem;
+                top: .3rem;
+                width: .75rem;
+                height: 1.125rem;
+                border: solid $zyn-keys-red;
+                border-width: 0 3px 3px 0;
+                transform: rotate(45deg);
+            }
+        }
+    }
+
+    .o_zyn_keys_waitlist {
+        background: #FFFFFF;
+        border: 1px solid rgba(#000000, .1);
+        padding: 2rem;
+
+        h3 {
+            font-family: $zyn-keys-display;
+            font-weight: 700;
+            font-size: 1.875rem;
+            line-height: 1.3;
+            color: $zyn-keys-black;
+            margin-bottom: .25rem;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: .375rem;
+            margin-bottom: 1rem;
+            font-size: .6875rem;
+            font-weight: 700;
+            letter-spacing: .1125rem;
+            text-transform: uppercase;
+            line-height: 1.4;
+            color: $zyn-keys-black;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 2.875rem;
+            border: 1px solid #C5C5C5;
+            border-radius: 0;
+            font-size: .9375rem;
+            letter-spacing: 0;
+            text-transform: none;
+            color: $zyn-keys-black;
+
+            &:focus {
+                border-color: $zyn-keys-black;
+                box-shadow: 0 0 0 2px rgba($zyn-keys-red, .35);
+            }
+        }
+
+        .o_zyn_keys_consent {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: .625rem;
+            font-size: .8125rem;
+            font-weight: 400;
+            letter-spacing: 0;
+            text-transform: none;
+            line-height: 1.5;
+
+            input {
+                flex: none;
+                width: 1.125rem;
+                height: 1.125rem;
+                margin-top: .0625rem;
+                accent-color: $zyn-keys-red;
+            }
+        }
+
+        .btn {
+            margin-top: .25rem;
+        }
+    }
+
+    .o_zyn_keys_waitlist_intro {
+        font-size: .9375rem;
+        line-height: 1.6;
+        margin-bottom: 1.375rem;
+    }
+
+    .o_zyn_keys_waitlist_error {
+        color: $zyn-keys-red;
+        font-size: .875rem;
+        font-weight: 700;
+        margin-bottom: .75rem;
+    }
+
+    .o_zyn_keys_waitlist_done .fa {
+        color: $zyn-keys-red;
+    }
+
+    .o_zyn_keys_waitlist_diy {
+        margin: 1rem 0 0;
+        font-size: .8125rem;
+        line-height: 1.6;
+    }
+
+    // Honeypot: out of sight, still in the form
+    .o_zyn_keys_hp {
+        position: absolute;
+        left: -10000px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+
+    // On stage ---------------------------------------------------------------
+    .o_zyn_keys_steps {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.125rem;
+        line-height: 1.6;
+
+        li {
+            display: flex;
+            gap: 1.125rem;
+        }
+
+        strong {
+            color: #FFFFFF;
+            font-weight: 800;
+        }
+    }
+
+    .o_zyn_keys_step_num {
+        flex: none;
+        width: 1.875rem;
+        font-family: $zyn-keys-display;
+        font-size: 1.625rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #FFFFFF;
+    }
+
+    // Pianoteq ---------------------------------------------------------------
+    .o_zyn_keys_ptq {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 15rem)"}, 1fr));
+        gap: 1.25rem;
+    }
+
+    .o_zyn_keys_card {
+        background: #FFFFFF;
+        border: 1px solid $zyn-keys-line;
+        padding: 1.5rem;
+
+        h3 {
+            font-family: $zyn-keys-display;
+            font-size: 1.1875rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: $zyn-keys-black;
+            margin-bottom: .5rem;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        p {
+            margin: 0;
+            font-size: .875rem;
+            line-height: 1.6;
+        }
+    }
+
+    // Dark sections: light body text
+    .o_cc5 {
+        color: rgba(#FFFFFF, .6);
+    }
+}

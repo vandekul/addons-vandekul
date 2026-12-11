@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    "For keyboard players" landing page (/for-keys): sound demos, waitlist for
+    the assembled units, keyboard expander and Pianoteq. The waitlist signs up
+    to the same mailing list as the assembly banner
+    (website._zyn_assembly_mailing_list) and keeps the keyboard and the place
+    where they play as a note on the contact (controllers/main.py).
+    The demos are played from the Zynthian forum (wiki "Zynthian Sound Demos").
+    Edited from the website builder.
+-->
+<template id="page_for_keys_view" name="For keyboard players">
+    <t t-set="additional_title" t-valuef="For keyboard players"/>
+    <t t-set="zyn_waitlist" t-value="request and request.env['website']._zyn_assembly_mailing_list()"/>
+    <t t-call="website.layout">
+        <div id="wrap" class="oe_structure o_zyn_keys_page">
+
+            <!-- Hero -->
+            <section class="s_zyn_hero o_zyn_section o_cc o_cc1 pt96 pb96" data-name="Keys Hero">
+                <div class="container">
+                    <div class="row align-items-center g-5">
+                        <div class="col-lg-6">
+                            <p class="o_zyn_kicker h6">For keyboard players</p>
+                            <h1 class="o_zyn_display">Your keys sounds. One small box.</h1>
+                            <p class="o_zyn_keys_mono">Grand piano, Rhodes, B3 organ, DX7 electric piano and Juno pads, all included. Connect your MIDI keyboard, plug into your amp and play. No laptop, no subscriptions.</p>
+                            <p class="o_zyn_buttons">
+                                <a href="#waitlist" class="btn btn-primary">Join the waitlist</a>
+                                <a href="#sounds" class="btn btn-outline-primary">Hear the sounds</a>
+                            </p>
+                        </div>
+                        <div class="col-lg-6">
+                            <img src="/theme_zynthian/static/src/img/keys/keys_hero.jpg" width="1280" height="854" loading="eager" fetchpriority="high"
+                                class="img img-fluid w-100 o_zyn_keys_img"
+                                alt="Hands playing a keyboard with Zynthian V5.1 on a stand above it"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sound demos -->
+            <section id="sounds" data-anchor="true" class="o_zyn_section o_cc o_cc1 bg-o-color-3 pt96 pb96" data-name="Keys Sounds">
+                <div class="container">
+                    <p class="o_zyn_kicker h6">Sounds</p>
+                    <h2>Hear it before you buy</h2>
+                    <p class="o_zyn_keys_mono mb-5">Played by Zynthian users on their own keyboards. More demos on the <a href="https://wiki.zynthian.org/index.php/Zynthian_Sound_Demos" target="_blank">Zynthian wiki</a>.</p>
+                    <div class="o_zyn_keys_sounds">
+                        <div class="o_zyn_keys_sound">
+                            <button type="button" class="o_zyn_keys_play" aria-label="Play Grand piano" aria-pressed="false"><i class="fa fa-play" role="presentation"/></button>
+                            <div>
+                                <p class="o_zyn_keys_sound_name">Grand piano</p>
+                                <p class="o_zyn_keys_sound_note">Salamander Grand Piano demo · by Humi</p>
+                            </div>
+                            <audio preload="none" src="https://discourse.zynthian.org/uploads/default/original/2X/2/2a98c2540bccca30c361f04d856ed79e7f8a2ea4.mp3"/>
+                        </div>
+                        <div class="o_zyn_keys_sound">
+                            <button type="button" class="o_zyn_keys_play" aria-label="Play DX7 electric piano" aria-pressed="false"><i class="fa fa-play" role="presentation"/></button>
+                            <div>
+                                <p class="o_zyn_keys_sound_name">DX7 electric piano</p>
+                                <p class="o_zyn_keys_sound_note">Jamming with Vangelis Piano · by Jofemodo · Dexed</p>
+                            </div>
+                            <audio preload="none" src="https://discourse.zynthian.org/uploads/default/original/2X/9/923eacb12fcedfdb36959500451b1bb01a662c00.ogg"/>
+                        </div>
+                        <div class="o_zyn_keys_sound">
+                            <button type="button" class="o_zyn_keys_play" aria-label="Play Piano &amp; Rhodes" aria-pressed="false"><i class="fa fa-play" role="presentation"/></button>
+                            <div>
+                                <p class="o_zyn_keys_sound_name">Piano &amp; Rhodes</p>
+                                <p class="o_zyn_keys_sound_note">Bluezzy Demo · by Humi</p>
+                            </div>
+                            <audio preload="none" src="https://discourse.zynthian.org/uploads/default/original/2X/9/93d6ebbe085f395c5c4468476ca74d803e85241e.mp3"/>
+                        </div>
+                        <div class="o_zyn_keys_sound">
+                            <button type="button" class="o_zyn_keys_play" aria-label="Play Combo organ" aria-pressed="false"><i class="fa fa-play" role="presentation"/></button>
+                            <div>
+                                <p class="o_zyn_keys_sound_name">Combo organ</p>
+                                <p class="o_zyn_keys_sound_note">House of the Rising Sun · by Baggypants · foo-yc20</p>
+                            </div>
+                            <audio preload="none" src="https://discourse.zynthian.org/uploads/default/original/2X/9/989b3b547182e049b96717593d1ec0761f6fcffb.ogg"/>
+                        </div>
+                        <div class="o_zyn_keys_sound">
+                            <button type="button" class="o_zyn_keys_play" aria-label="Play Morning Sunshine" aria-pressed="false"><i class="fa fa-play" role="presentation"/></button>
+                            <div>
+                                <p class="o_zyn_keys_sound_name">Morning Sunshine</p>
+                                <p class="o_zyn_keys_sound_note">by JTunes · ZynAddSubFX</p>
+                            </div>
+                            <audio preload="none" src="https://discourse.zynthian.org/uploads/default/original/2X/1/14782198cf8947382fc394ee6b0fa2d285feaf6d.ogg"/>
+                        </div>
+                        <div class="o_zyn_keys_sound">
+                            <button type="button" class="o_zyn_keys_play" aria-label="Play Space Choir" aria-pressed="false"><i class="fa fa-play" role="presentation"/></button>
+                            <div>
+                                <p class="o_zyn_keys_sound_name">Space Choir</p>
+                                <p class="o_zyn_keys_sound_note">by JTunes · ZynAddSubFX</p>
+                            </div>
+                            <audio preload="none" src="https://discourse.zynthian.org/uploads/default/original/2X/7/73442b72f9288f8fa122473ea0ceef38b5556f69.mp3"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Waitlist -->
+            <section id="waitlist" data-anchor="true" class="o_zyn_section o_cc o_cc1 pt104 pb104" data-name="Keys Waitlist">
+                <div class="container">
+                    <div class="row g-5">
+                        <div class="col-lg-6">
+                            <p class="o_zyn_kicker h6">Coming soon</p>
+                            <h2>Assembled, tested, ready to play</h2>
+                            <p>We're preparing Zynthian units built by our team for keyboard players who'd rather play than build. Join the list and you'll be the first to know.</p>
+                            <ul class="o_zyn_keys_checks">
+                                <li>Assembled by the Zynthian team</li>
+                                <li>Card with the latest ZynthianOS installed</li>
+                                <li>Every unit tested before it ships</li>
+                            </ul>
+                            <img src="/theme_zynthian/static/src/img/keys/keys_stand.jpg" width="1280" height="854" loading="lazy"
+                                class="img img-fluid w-100 o_zyn_keys_img"
+                                alt="Zynthian V5.1 on a stand above a stage keyboard"/>
+                        </div>
+                        <div class="col-lg-6">
+                            <form t-if="zyn_waitlist" class="o_zyn_keys_waitlist o_not_editable" action="#" novalidate="novalidate" contenteditable="false">
+                                <div class="o_zyn_keys_waitlist_fields">
+                                    <h3>Join the waitlist</h3>
+                                    <p class="o_zyn_keys_waitlist_intro">One email when assembled units are available. The first batch goes to the waitlist first. No newsletter, no spam.</p>
+                                    <label>Name
+                                        <input type="text" name="name" class="form-control" autocomplete="name" maxlength="128"/>
+                                    </label>
+                                    <label>Email
+                                        <input type="email" name="email" class="form-control" autocomplete="email" placeholder="you@example.com" required="required" maxlength="128"/>
+                                    </label>
+                                    <label>Which keyboard do you play?
+                                        <input type="text" name="keyboard" class="form-control" placeholder="e.g. Yamaha CP73, Roland FP-30" maxlength="128"/>
+                                    </label>
+                                    <label>Where do you play?
+                                        <select name="place" class="form-select">
+                                            <option value="">Choose…</option>
+                                            <option>At home</option>
+                                            <option>In a band</option>
+                                            <option>Church or choir</option>
+                                            <option>Session and studio</option>
+                                            <option>Teaching</option>
+                                        </select>
+                                    </label>
+                                    <!-- honeypot: hidden from people, filled by bots -->
+                                    <input type="text" name="website_url" class="o_zyn_keys_hp" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+                                    <label class="o_zyn_keys_consent">
+                                        <input type="checkbox" name="consent" required="required"/>
+                                        <span>Email me once when assembled units are available. I can unsubscribe at any time. <a href="/privacy-policy">Privacy Policy</a></span>
+                                    </label>
+                                    <p class="o_zyn_keys_waitlist_error d-none" role="alert"/>
+                                    <button type="submit" class="btn btn-primary w-100">Join the waitlist</button>
+                                </div>
+                                <div class="o_zyn_keys_waitlist_done d-none" role="status">
+                                    <h3><i class="fa fa-check-circle-o" role="presentation"/> You're on the list</h3>
+                                    <p>We'll email you once when assembled units are available.</p>
+                                </div>
+                                <p class="o_zyn_keys_waitlist_diy">Prefer to build it yourself? The <a href="/shop/zynthian-v5-1-kit-383">DIY kit V5.1</a> is available now.</p>
+                            </form>
+                            <div t-else="" class="o_zyn_keys_waitlist">
+                                <h3>Assembled units are coming</h3>
+                                <p>Prefer to build it yourself? The <a href="/shop/zynthian-v5-1-kit-383">DIY kit V5.1</a> is available now.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- On stage -->
+            <section class="o_zyn_section o_cc o_cc5 pt104 pb104" data-name="Keys On Stage">
+                <div class="container">
+                    <div class="row align-items-center g-5">
+                        <div class="col-lg-6">
+                            <p class="o_zyn_kicker h6">On stage</p>
+                            <h2>Three things. No computer.</h2>
+                            <ol class="o_zyn_keys_steps">
+                                <li><span class="o_zyn_keys_step_num">1</span><span><strong>Your keyboard.</strong> Any MIDI keyboard or stage piano, by 5-pin MIDI or USB.</span></li>
+                                <li><span class="o_zyn_keys_step_num">2</span><span><strong>Zynthian.</strong> Your sounds and splits saved, ready when you switch it on.</span></li>
+                                <li><span class="o_zyn_keys_step_num">3</span><span><strong>Your amp or the PA.</strong> Stereo out to the desk, headphones for practice.</span></li>
+                            </ol>
+                        </div>
+                        <div class="col-lg-6">
+                            <img src="/theme_zynthian/static/src/img/keys/keys_stage.jpg" width="1280" height="854" loading="lazy"
+                                class="img img-fluid w-100 o_zyn_keys_img"
+                                alt="Musician playing a keyboard with Zynthian mounted above it"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Keyboard expander -->
+            <section class="o_zyn_section o_cc o_cc1 pt104 pb104" data-name="Keys Expander">
+                <div class="container">
+                    <div class="row align-items-center g-5 flex-lg-row-reverse">
+                        <div class="col-lg-6">
+                            <p class="o_zyn_kicker h6">Keyboard expander</p>
+                            <h2>Split, layer, transpose.</h2>
+                            <p class="o_zyn_keys_mono mb-0">Bass in the left hand, piano in the right. Strings under the Rhodes. Set it once and recall the whole set with one button.</p>
+                        </div>
+                        <div class="col-lg-6">
+                            <img src="/theme_zynthian/static/src/img/keys/keys_split_screen.png" width="800" height="480" loading="lazy"
+                                class="img img-fluid w-100 h-auto"
+                                alt="Note range and transpose settings on the Zynthian screen"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pianoteq -->
+            <section id="pianoteq" data-anchor="true" class="o_zyn_section o_cc o_cc1 bg-o-color-3 pt104 pb104" data-name="Keys Pianoteq">
+                <div class="container">
+                    <p class="o_zyn_kicker h6">Optional · Pianoteq</p>
+                    <h2>Want more? Add Pianoteq.</h2>
+                    <p class="o_zyn_keys_mono o_zyn_keys_measure">Pianoteq, by Modartt, is a physical-modelling engine for acoustic and electric pianos that runs on Zynthian. A limited demo version is included, and you can upgrade it to the licensed version.</p>
+                    <p class="o_zyn_keys_measure o_zyn_keys_small mb-5">Pianoteq is not free: licences and instrument packs are sold by Modartt, and the instruments you get depend on the edition and add-ons you choose. <a href="https://www.modartt.com/pianoteq" target="_blank">modartt.com/pianoteq</a></p>
+                    <div class="o_zyn_keys_ptq">
+                        <div class="o_zyn_keys_card">
+                            <h3>Concert grands</h3>
+                            <p>Steinway Model D and Model B, C. Bechstein DG, Ant. Petrof 275, Blüthner Model 1 and more.</p>
+                        </div>
+                        <div class="o_zyn_keys_card">
+                            <h3>Vintage electric pianos</h3>
+                            <p>Vintage Tines MKI and MKII, and Vintage Reeds W1.</p>
+                        </div>
+                        <div class="o_zyn_keys_card">
+                            <h3>Hohner collection</h3>
+                            <p>Electra-piano, Pianet N, Pianet T and Clavinet D6.</p>
+                        </div>
+                        <div class="o_zyn_keys_card">
+                            <h3>And more</h3>
+                            <p>Harpsichord, vibraphones, celesta, toy piano, marimba and other instruments.</p>
+                        </div>
+                    </div>
+                    <div class="o_zyn_keys_sounds o_zyn_keys_sounds_single">
+                        <div class="o_zyn_keys_sound">
+                            <button type="button" class="o_zyn_keys_play" aria-label="Play the Pianoteq Fender Rhodes demo" aria-pressed="false">
+                                <i class="fa fa-play" role="presentation"/>
+                            </button>
+                            <div>
+                                <p class="o_zyn_keys_sound_name">Fender Rhodes</p>
+                                <p class="o_zyn_keys_sound_note">Body and Soul · by Joostn · Pianoteq, played on Zynthian</p>
+                            </div>
+                            <audio preload="none" src="https://discourse.zynthian.org/uploads/default/original/2X/5/50024dc068cb214c38319f9efca66fc7d81f1d34.mp3"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Closing call to action -->
+            <section class="o_zyn_section o_cc o_cc5 pt72 pb72 text-center" data-name="Keys Call to Action">
+                <div class="container">
+                    <h2>Rather play than build?</h2>
+                    <p class="mb-4">Assembled and tested units are coming. The waitlist hears first.</p>
+                    <a href="#waitlist" class="btn btn-primary">Join the waitlist</a>
+                </div>
+            </section>
+
+        </div>
+    </t>
+</template>
+
+<record id="page_for_keys" model="theme.website.page">
+    <field name="view_id" ref="page_for_keys_view"/>
+    <field name="url">/for-keys</field>
+    <field name="is_published" eval="True"/>
+    <field name="website_indexed" eval="True"/>
+    <field name="website_meta_title">Zynthian for Keyboard Players – Sounds, Splits and Pianoteq | Zynthian</field>
+    <field name="website_meta_description">Grand piano, Rhodes, organ, DX7 electric piano and pads in one small box. Connect your MIDI keyboard and play, no laptop. Join the waitlist for assembled units.</field>
+</record>
+
+</odoo>
