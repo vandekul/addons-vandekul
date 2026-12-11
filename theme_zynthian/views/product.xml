@@ -108,21 +108,23 @@
         <p>
             <t t-if="zyn_import['kind'] == 'us'">Shipping to the US: import duties, customs fees and carrier handling are paid on delivery.</t>
             <t t-elif="zyn_import['kind'] == 'gb'">Shipping to the UK: import VAT (20%) and the carrier's handling fee are paid on delivery.</t>
+            <t t-elif="zyn_import['kind'] == 'br'">Shipping to Brazil: import duty (60%), the state ICMS and the carrier's fees are paid on delivery.</t>
             <t t-else="">Shipping outside the EU: import taxes, duties and carrier handling fees may be charged on delivery by your country's customs.</t>
             <span t-if="zyn_import.get('params')" t-attf-class="o_zyn_import_estimate #{'' if zyn_import.get('estimate') else 'd-none'}">
                 <t t-if="zyn_import_scope == 'order'">Estimated for this order:</t>
                 <t t-else="">Estimated for this product:</t>
                 <strong>about <span class="o_zyn_import_amount" t-out="zyn_import.get('estimate_fmt')"/></strong>
-                (<t t-out="zyn_import['rate_pct']"/>%
-                <t t-if="zyn_import['kind'] == 'gb'">import VAT</t><t t-else="">duty</t>
+                (<t t-if="zyn_import['kind'] == 'br'">60% duty and ICMS</t><t t-else=""><t t-out="zyn_import['rate_pct']"/>%
+                <t t-if="zyn_import['kind'] == 'gb'">import VAT</t><t t-else="">duty</t></t>
                 on <span class="o_zyn_import_base" t-out="zyn_import.get('base_fmt')"/>:
                 <span class="o_zyn_import_duty" t-out="zyn_import.get('duty_fmt')"/>,
                 plus about <span class="o_zyn_import_fees" t-out="zyn_import.get('fees_fmt')"/>
-                <t t-if="zyn_import['kind'] == 'gb'">carrier handling fee</t><t t-else="">of customs and carrier fees</t>
+                <t t-if="zyn_import['kind'] == 'gb'">carrier handling fee</t><t t-elif="zyn_import['kind'] == 'br'">of carrier fees</t><t t-else="">of customs and carrier fees</t>
                 per order; approximate).
             </span>
             <a t-if="zyn_import['kind'] == 'us'" href="/shipping-to-the-us" class="o_zyn_import_link">How it works</a>
             <a t-elif="zyn_import['kind'] == 'gb'" href="/shipping-to-the-uk" class="o_zyn_import_link">How it works</a>
+            <a t-elif="zyn_import['kind'] == 'br'" href="/shipping-to-brazil" class="o_zyn_import_link">How it works</a>
         </p>
     </div>
 </template>

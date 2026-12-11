@@ -23,10 +23,16 @@ ZYN_SHIP_COUNTRY_KEY = "zyn_ship_country_id"
 # - GB: 20% import VAT (no duty: goods of EU origin, EU-UK trade agreement)
 #   + carrier handling fee (FedEx: 12.90 GBP for 43-524 GBP of VAT, ~15 EUR).
 #   Explained on /shipping-to-the-uk (theme_zynthian.page_shipping_uk_view).
+# - BR: 60% import duty (RTS, shop not in "Remessa Conforme") + state ICMS
+#   (17-20%, "por dentro": (value + duty) / (1 - rate) * rate), estimated at
+#   18%: 0.60 + 1.60 * 0.18 / 0.82 = 0.95 of the value; + carrier fees (FedEx
+#   DDA 25.86 USD, UPS clearance 42.02 USD + ~5 USD, ~35 EUR on average).
+#   Explained on /shipping-to-brazil (theme_zynthian.page_shipping_br_view).
 # Other countries outside the EU: only a notice, no estimate.
 ZYN_IMPORT_COSTS = {
     "US": {"rate": 0.10, "fixed": 2.54, "min_fee": 16.06, "fee_rate": 0.025},
     "GB": {"rate": 0.20, "fixed": 0.0, "min_fee": 15.0, "fee_rate": 0.0},
+    "BR": {"rate": 0.95, "fixed": 0.0, "min_fee": 35.0, "fee_rate": 0.0},
 }
 
 

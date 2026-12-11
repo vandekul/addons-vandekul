@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    "Shipping to Brazil": import duty, state ICMS and carrier fees paid on
+    delivery, with two examples and the sources consulted. Linked from the
+    import note of the product page / cart (theme_zynthian.import_note).
+    Edited from the website builder. Same layout as page_shipping_us_view.
+    Figures checked in December 2026 against Receita Federal, FedEx Brasil
+    and the UPS 2027 Brazil rate guide.
+-->
+<template id="page_shipping_br_view" name="Shipping to Brazil">
+    <t t-set="additional_title" t-valuef="Shipping to Brazil"/>
+    <t t-call="website.layout">
+        <div id="wrap" class="oe_structure o_zyn_shipping_page">
+
+            <!-- Intro -->
+            <section class="o_zyn_section o_cc o_cc1 pt72 pb40" data-name="Intro">
+                <div class="container o_zyn_narrow">
+                    <p class="o_zyn_kicker h6">Shipping &amp; duties</p>
+                    <h1 class="o_zyn_page_title">Shipping to Brazil</h1>
+                    <p class="o_zyn_lead">We ship from Spain with FedEx or UPS under DAP terms (Delivered At Place). Your order arrives at your door, and the Brazilian import duty, the state ICMS and the carrier's fees are paid by you when the parcel enters Brazil.</p>
+                    <p class="o_zyn_lead">Import taxes in Brazil are high: expect to pay <strong>roughly the same amount again as the order value</strong> (about 95–110%). Here is where that number comes from.</p>
+                    <div class="o_zyn_import_note o_zyn_page_disclaimer mb-0" role="note">
+                        <i class="fa fa-info-circle" role="presentation"/>
+                        <p><strong>Approximate amounts, for guidance only.</strong> This is not a fixed price: the final amount is set by the Brazilian customs (Receita Federal), your state and the carrier when your parcel arrives.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- What you pay on delivery -->
+            <section class="o_zyn_section o_cc o_cc1 pt0 pb56" data-name="Breakdown">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">What you pay on delivery</h2>
+                    <div class="o_zyn_fee_list">
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>1. Import duty (Imposto de Importação)</h3>
+                                <p>Parcels sent by courier up to US$3,000 are taxed under the Simplified Taxation Regime (Regime de Tributação Simplificada, RTS): a flat 60% on the customs value, that is the goods plus the shipping cost and insurance. The reduced rates of the "Remessa Conforme" programme (0% up to US$50 and a US$30 discount above) apply only to shops certified in that programme, and we are not one of them. IPI, PIS and COFINS are not charged under this regime.</p>
+                            </div>
+                            <span class="o_zyn_fee_value">60%</span>
+                        </div>
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>2. ICMS (state tax)</h3>
+                                <p>Charged by your state, at 17% to 20% depending on the state. It is calculated on the customs value plus the import duty, and it is included in its own base:</p>
+                                <p class="o_zyn_product_mono">ICMS base = (goods + shipping + insurance + import duty) / (1 − ICMS rate)</p>
+                                <p>So a 17% ICMS adds about 33% of the customs value, and a 20% ICMS adds 40%. In the state of Rio de Janeiro an extra state fund charge (FECP) may apply.</p>
+                            </div>
+                            <span class="o_zyn_fee_value">17–20%</span>
+                        </div>
+                        <div class="o_zyn_fee_row">
+                            <div>
+                                <h3>3. Carrier fees</h3>
+                                <p>The carrier clears the parcel and pays the taxes for you, and charges you for it.</p>
+                                <ul>
+                                    <li><strong>FedEx:</strong> administration fee (DDA) of US$25.86 when the declared value plus shipping is over R$1,000. At some airports a small handling reimbursement per kg is added (São Paulo GRU: US$0.70 per kg).</li>
+                                    <li><strong>UPS:</strong> informal customs clearance fee of US$42.02 when the taxes are over R$2,000 (US$28.23 or US$33.73 for lower amounts), plus 0.5% for advancing the taxes and a storage fee of about US$2.57.</li>
+                                </ul>
+                            </div>
+                            <span class="o_zyn_fee_value">$26–49</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Two examples -->
+            <section class="o_zyn_section o_cc o_cc1 bg-o-color-3 pt64 pb64" data-name="Examples">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">Two examples</h2>
+                    <div class="o_zyn_examples table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col"/>
+                                    <th scope="col">DIY kit<br/><span class="o_zyn_examples_sub">395 € ≈ $430</span></th>
+                                    <th scope="col">Assembled, RPi 5 8 GB, PSU<br/><span class="o_zyn_examples_sub">730 € ≈ $795</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">Import duty (60%)</th>
+                                    <td>$258.19</td>
+                                    <td>$477.16</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">ICMS 17% / 20%</th>
+                                    <td>$141.02 / $172.12</td>
+                                    <td>$260.62 / $318.11</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Carrier fees (FedEx / UPS)</th>
+                                    <td>$25.86 / $47.16</td>
+                                    <td>$25.86 / $48.28–48.57</td>
+                                </tr>
+                                <tr class="o_zyn_examples_total">
+                                    <th scope="row">Total on delivery</th>
+                                    <td>$425 – $478<br/><span class="o_zyn_examples_sub">about 99–111%</span></td>
+                                    <td>$764 – $844<br/><span class="o_zyn_examples_sub">about 96–106%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="o_zyn_product_mono mt-3 mb-0">Taxes shown on the goods only: the shipping cost is part of the customs value and adds the same 60% duty and ICMS on its own value. Exchange rate used: 1 € = $1.0894 (European Central Bank, 30 Nov 2026). Customs converts at the exchange rate of the day the declaration is registered. Airport handling fees per kg are not included.</p>
+                </div>
+            </section>
+
+            <!-- Good to know -->
+            <section class="o_zyn_section o_cc o_cc1 pt56 pb40" data-name="Good to know">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">Good to know</h2>
+                    <ul class="o_zyn_page_list">
+                        <li>Customs needs your CPF on the shipping documents. If it is missing, the carrier may charge a small fee to look it up.</li>
+                        <li>The carrier sends you the bill for the taxes and fees. You pay it on the carrier's website within 20 days, and the parcel is delivered once it is paid.</li>
+                        <li>Parcels with a customs value over US$3,000 do not use the simplified regime and follow the formal import process.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Sources + disclaimer -->
+            <section class="o_zyn_section o_cc o_cc1 pt0 pb80" data-name="Sources">
+                <div class="container o_zyn_narrow">
+                    <h2 class="o_zyn_page_h2">Sources consulted</h2>
+                    <ul class="o_zyn_page_list">
+                        <li>Receita Federal, <a href="https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/manuais/remessas-postal-e-expressa/topicos/tributacao" target="_blank" rel="noopener">Remessas postal e expressa – Tributação</a> (updated 12 Jun 2026): RTS regime, 60% import duty, customs value, ICMS 17–20% and its formula, payment within 20 days.</li>
+                        <li>Receita Federal, <a href="https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/manuais/remessas-postal-e-expressa/topicos/Perguntas_e_Respostas" target="_blank" rel="noopener">Remessas postal e expressa – Perguntas e Respostas</a> (updated 6 Aug 2026).</li>
+                        <li>Receita Federal, Solução de Consulta COSIT nº 5 of 26 Jan 2026 (Diário Oficial da União, 30 Jan 2026): 60% rate without deduction and US$3,000 limit of the RTS.</li>
+                        <li>Instrução Normativa RFB nº 1.737/2017, which created the Regime de Tributação Simplificada; Medida Provisória nº 1.357/2026 for the "Remessa Conforme" rates in force since 12 May 2026.</li>
+                        <li>FedEx Brasil, <a href="https://www.fedex.com/pt-br/customer-support/import.html" target="_blank" rel="noopener">Entenda os impostos e taxas da importação expressa (Courier)</a> (consulted 11 Dec 2026).</li>
+                        <li>UPS, <a href="https://assets.ups.com/adobe/assets/urn:aaid:aem:30c13b03-2d35-437b-b15f-932f73f5d3d4/original/as/rate-service-guide-br-pt.pdf" target="_blank" rel="noopener">2027 UPS Tabela de Tarifas e Serviços Brasil</a>, "Serviços de Alfândega" (in force from 20 Dec 2026).</li>
+                        <li>European Central Bank euro reference exchange rate, 30 Nov 2026.</li>
+                    </ul>
+                    <div class="o_zyn_import_note o_zyn_page_disclaimer" role="note">
+                        <i class="fa fa-info-circle" role="presentation"/>
+                        <p><strong>Everything on this page is approximate and for guidance only. It is not a fixed price or a quote.</strong> The amount you pay is set by the Receita Federal, your state and the carrier when your parcel arrives, and may change with tax rules, ICMS rates, exchange rates and carrier fees. Brazilian import rules changed twice in 2024–2026, so please check the sources above if in doubt. Last reviewed: December 2026.</p>
+                    </div>
+                    <p class="mb-0"><a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Back to Zynthian V5.1</a></p>
+                </div>
+            </section>
+
+            <!-- Project link (same as the home page) -->
+            <section class="s_zyn_project o_zyn_section o_cc o_cc5 pt72 pb72" data-snippet="s_zyn_project" data-name="Zynthian Project Link">
+                <div class="container">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-8">
+                            <p class="o_zyn_text_xl mb-0">Want to know everything it can play? Instruments, effects and production tools are on the project site.</p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end">
+                            <a href="https://zynthian.org" class="btn btn-outline-secondary">Discover Zynthian</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </t>
+</template>
+
+<record id="page_shipping_br" model="theme.website.page">
+    <field name="view_id" ref="page_shipping_br_view"/>
+    <field name="url">/shipping-to-brazil</field>
+    <field name="is_published" eval="True"/>
+    <field name="website_indexed" eval="True"/>
+    <field name="website_meta_title">Shipping to Brazil – Import Duty, ICMS and Fees | Zynthian</field>
+    <field name="website_meta_description">What you pay on delivery when ordering a Zynthian from Brazil: 60% import duty, state ICMS of 17–20% and the FedEx or UPS fees, with two examples and the sources. Approximate, for guidance only.</field>
+</record>
+
+</odoo>
