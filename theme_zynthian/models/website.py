@@ -9,7 +9,7 @@ from odoo.tools import format_amount
 _logger = logging.getLogger(__name__)
 
 
-# Mailing list of the assembly service banner (theme_zynthian.assembly_banner)
+# Mailing list of the assembly service waiting list (For keys page)
 ZYN_ASSEMBLY_LIST_PARAM = "theme_zynthian.assembly_mailing_list_id"
 
 # Session key of the shipping country chosen by the visitor on the product page
@@ -107,8 +107,8 @@ class Website(models.Model):
 
     @api.model
     def _zyn_assembly_mailing_list(self):
-        """Mailing list of the assembly service banner (system parameter
-        theme_zynthian.assembly_mailing_list_id); empty: no banner."""
+        """Mailing list of the assembly service waiting list (system parameter
+        theme_zynthian.assembly_mailing_list_id), used by the For keys page."""
         list_id = self.env["ir.config_parameter"].sudo().get_param(ZYN_ASSEMBLY_LIST_PARAM)
         lists = self.env["mailing.list"].sudo()
         return lists.browse(int(list_id)).exists() if (list_id or "").isdigit() else lists

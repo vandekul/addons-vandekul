@@ -81,7 +81,7 @@
          the form, that alert and the one before it are a t-if/t-elif/t-else chain) -->
     <xpath expr="//div[@id='product_details']/p[@t-else]" position="after">
         <div t-if="product.website_description and 'o_zyn_product_build' in product.website_description" class="o_zyn_product_links">
-            <a href="https://www.youtube.com/watch?v=qtkk9Dkjmqk" target="_blank" rel="noopener">
+            <a href="https://youtu.be/dtdIqBiWdjk?si=0TjaXGb3TGzBaf9f" target="_blank" rel="noopener">
                 <span class="o_zyn_product_link_icon o_zyn_product_link_icon_solid"><i class="fa fa-play" role="presentation"/></span>
                 Watch it being built
             </a>

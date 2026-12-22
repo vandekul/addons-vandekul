@@ -15,7 +15,7 @@
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <p class="o_zyn_kicker h6">Zynthian V5.1 hardware</p>
-                    <h1 class="o_zyn_display">Built like an instrument, not like a gadget.</h1>
+                    <h1 class="o_zyn_display">Built like an instrument.</h1>
                     <p class="lead">Sand-blasted, black anodized aluminium case. Machined aluminium knobs. A solid thermal block instead of a fan. And every part designed to work with the software it runs.</p>
                     <p class="o_zyn_buttons">
                         <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383" t-out="request and request.env['website']._zyn_price_from_fmt(383)">395.00 €</span></a>
@@ -23,8 +23,10 @@
                     </p>
                 </div>
                 <div class="col-lg-6">
-                    <img src="/theme_zynthian/static/src/img/home/v51_front_perspective.jpg" width="1280" height="850" loading="eager" fetchpriority="high" class="img img-fluid w-100 h-auto"
-                        alt="Zynthian V5.1 seen in front perspective, with the launcher on the display and the RGB buttons lit"/>
+                    <a href="/shop/zynthian-v5-1-kit-383#attribute_values=48,22" class="o_zyn_hero_link">
+                        <img src="/theme_zynthian/static/src/img/home/v51_front_perspective.jpg" width="1280" height="850" loading="eager" fetchpriority="high" class="img img-fluid w-100 h-auto"
+                            alt="Zynthian V5.1 seen in front perspective, with the launcher on the display and the RGB buttons lit"/>
+                    </a>
                 </div>
             </div>
         </div>
@@ -410,7 +412,7 @@
                             <button type="button" id="zyn_faq_button_1" class="accordion-header accordion-button justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_1" aria-controls="zyn_faq_tab_1" data-bs-toggle="collapse" aria-expanded="true"><span class="flex-grow-1">How long until it ships?</span></button>
                             <div id="zyn_faq_tab_1" class="accordion-collapse collapse show" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_1">
                                 <div class="accordion-body">
-                                    <p>Kits are prepared to order and usually ship in 7–14 days. You’ll get the tracking number by email as soon as it leaves.</p>
+                                    <p>Kits are prepared to order and usually ship in 1–5 days. You’ll get the tracking number by email as soon as it leaves.</p>
                                 </div>
                             </div>
                         </div>
@@ -439,18 +441,10 @@
                             </div>
                         </div>
                         <div class="accordion-item position-relative z-1" data-name="Accordion Item">
-                            <button type="button" id="zyn_faq_button_4" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_4" aria-controls="zyn_faq_tab_4" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">Does it get hot?</span></button>
-                            <div id="zyn_faq_tab_4" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_4">
-                                <div class="accordion-body">
-                                    <p>The case gets warm to the touch when working hard: that is the thermal block doing its job, moving the heat away from the CPU.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="accordion-item position-relative z-1" data-name="Accordion Item">
                             <button type="button" id="zyn_faq_button_5" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_5" aria-controls="zyn_faq_tab_5" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">What else do I need?</span></button>
                             <div id="zyn_faq_tab_5" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_5">
                                 <div class="accordion-body">
-                                    <p>A microSD card and a CR2032 battery, which are not included. The power supply and the Raspberry Pi 5 can be added as options when you order.</p>
+                                    <p>A microSD card, which is not included. The CR2032 battery is optional: it only keeps the clock running while the Zynthian is unplugged. The power supply and the Raspberry Pi 5 can be added as options when you order.</p>
                                 </div>
                             </div>
                         </div>
