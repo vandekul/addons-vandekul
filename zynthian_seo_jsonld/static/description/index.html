@@ -1,0 +1,53 @@
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <div class="oe_span12">
+      <h2 class="oe_slogan" style="color:#862121;">Zynthian SEO &ndash; Product JSON-LD</h2>
+      <h3 class="oe_slogan">Price, stock, SKU and brand in Google results</h3>
+    </div>
+  </div>
+</section>
+
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <div class="oe_span12">
+      <p>
+        Odoo 18 only publishes the name, URL, image, description and price of a product
+        as microdata. Google also wants the <b>SKU</b>, the <b>brand</b> and the
+        <b>availability</b> to show a product with its price and stock in search results and
+        in Google Merchant Center. This module adds them as a schema.org
+        <code>Product</code> in JSON-LD on every product page.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <div class="oe_span12">
+      <h3 class="oe_slogan">What it adds</h3>
+      <ul>
+        <li><b>brand</b>: system parameter <code>zynthian_seo_jsonld.brand</code> (default <i>Zynthian</i>).</li>
+        <li><b>sku</b> / <b>mpn</b>: the Internal Reference of the selected variant.</li>
+        <li><b>gtin</b>: the Barcode, only when it is a valid EAN/UPC (8, 12, 13 or 14 digits).</li>
+        <li><b>offers</b>: price and currency of the selected combination, with <b>availability</b>
+            <i>InStock</i>, <i>BackOrder</i> or <i>OutOfStock</i> from the free quantity and the
+            "sell when out of stock" option.</li>
+        <li>Removes the product microdata of Odoo from the product page, so Google sees a single product.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <div class="oe_span12">
+      <h3 class="oe_slogan">How to use it</h3>
+      <ol>
+        <li>Install the module. No configuration is needed.</li>
+        <li>Fill the <b>Internal Reference</b> of each variant, and the real <b>Barcode</b> if you have one.</li>
+        <li>Check a product page with Google's <i>Rich Results Test</i>.</li>
+      </ol>
+      <p class="text-muted">Depends on <i>eCommerce</i> and <i>eCommerce Stock</i>. License LGPL-3.</p>
+    </div>
+  </div>
+</section>

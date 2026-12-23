@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<!--
+    Product JSON-LD (schema.org) with sku, brand and availability.
+    The Odoo microdata of the product page is dropped (itemscope removed) so Google
+    sees one single Product instead of two. The listing pages keep their microdata.
+    Brand: system parameter zynthian_seo_jsonld.brand (default: the website name).
+-->
+<template id="product_jsonld" inherit_id="website_sale.product" name="Product JSON-LD" priority="40">
+    <xpath expr="//div[@id='wrap'][@itemscope]" position="attributes">
+        <attribute name="itemscope"/>
+        <attribute name="itemtype"/>
+    </xpath>
+    <xpath expr="//div[@id='product_details']/h1[@itemprop='name']" position="after">
+        <script type="application/ld+json" t-out="product._zyn_jsonld(product_variant, combination_info)"/>
+    </xpath>
+</template>
+</odoo>
