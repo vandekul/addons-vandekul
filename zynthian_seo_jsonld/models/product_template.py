@@ -4,6 +4,7 @@ import json
 from markupsafe import Markup
 
 from odoo import models
+from odoo.tools import html2plaintext
 
 
 class ProductTemplate(models.Model):
@@ -38,9 +39,12 @@ class ProductTemplate(models.Model):
             "image": [base_url + website.image_url(self, "image_1920")],
             "brand": {"@type": "Brand", "name": brand},
         }
-        description = (self.description_sale or "").strip()
+        # the text shown on the page is the eCommerce description (HTML); the sales
+        # description is the fallback
+        description = html2plaintext(self.description_ecommerce or "").strip()
+        description = " ".join(description.split()) or (self.description_sale or "").strip()
         if description:
-            data["description"] = description
+            data["description"] = description[:5000]
         sku = variant.default_code or self.default_code
         if sku:
             data["sku"] = sku

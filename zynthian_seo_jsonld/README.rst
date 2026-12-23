@@ -16,7 +16,8 @@ What it does
 On every product page (``/shop/<product>``) it adds one
 ``<script type="application/ld+json">`` block with:
 
-* ``name``, ``url``, ``image`` and ``description`` (the "sales description").
+* ``name``, ``url``, ``image`` and ``description`` (the eCommerce description as plain
+  text, up to 5000 characters; the sales description if the former is empty).
 * ``brand``: parameter ``zynthian_seo_jsonld.brand`` (default ``Zynthian``; if the
   parameter is empty, the website name).
 * ``sku`` and ``mpn``: *Internal Reference* of the selected variant (or of the
