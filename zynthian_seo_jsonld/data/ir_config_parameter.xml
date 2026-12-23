@@ -4,4 +4,14 @@
         <field name="key">zynthian_seo_jsonld.brand</field>
         <field name="value">Zynthian</field>
     </record>
+    <!-- Countries of the Google Merchant Center feed that get g:shipping (ISO codes, spaces) -->
+    <record id="param_shipping_countries" model="ir.config_parameter">
+        <field name="key">zynthian_seo_jsonld.shipping_countries</field>
+        <field name="value">BE BR BG CA HR CY CZ DK FI FR DE GR HK IE IT JP LI LT LU SE CH GB US ES</field>
+    </record>
+    <!-- Countries of the feed priced by Packlink PRO: ISO code:representative postal code -->
+    <record id="param_packlink_zips" model="ir.config_parameter">
+        <field name="key">zynthian_seo_jsonld.packlink_zips</field>
+        <field name="value">CH:3011,GB:SW1A 1AA</field>
+    </record>
 </odoo>

@@ -60,9 +60,19 @@ Google Merchant Center feed
   ``g:product_type``.
 * ``g:google_product_category`` if the parameter ``zynthian_seo_jsonld.google_category`` is set.
 
-Shipping and returns are **not** in the feed: they are set in the Merchant Center account
-(shipping rates by country and weight; returns: 30 days from reception, at the customer's
-expense, product price only). In Merchant Center: *Products > Feeds > Add feed >
+* ``g:shipping`` (country, service and price) for each country of the parameter
+  ``zynthian_seo_jsonld.shipping_countries`` (ISO codes separated by spaces). The price is the
+  cheapest **published Sendcloud method** (not a return) of that country whose weight range
+  holds the weight of the variant, plus the tax of the shipping product mapped by the fiscal
+  position of the country, as the checkout quotes it. Countries without a published Sendcloud
+  method (Switzerland and the United Kingdom) are priced with the **Packlink PRO** quote of
+  the variant to a representative postal code (parameter ``zynthian_seo_jsonld.packlink_zips``,
+  ``CH:3011,GB:SW1A 1AA``), with the package rules of ``delivery_packlink``. A country with no
+  price gets no ``g:shipping`` (no price is invented). The Sendcloud table is cached for one
+  hour and the Packlink quotes for 24 hours.
+
+Returns are **not** in the feed: they are set in the Merchant Center account (30 days from
+reception, at the customer's expense, product price only). In Merchant Center: *Products > Feeds > Add feed >
 Scheduled fetch* with the URL of the feed.
 
 Configuration
