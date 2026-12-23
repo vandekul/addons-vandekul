@@ -1,9 +1,9 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
     "name": "Zynthian SEO - Product JSON-LD",
-    "summary": "schema.org Product JSON-LD (sku, brand, availability) on the product page",
+    "summary": "Product JSON-LD (sku, brand, availability) and Google Merchant Center feed",
     "category": "Website/Website",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "author": "Vandekul",
     "website": "https://github.com/vandekul",
     "license": "LGPL-3",

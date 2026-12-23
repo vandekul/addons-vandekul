@@ -44,6 +44,27 @@ The microdata that Odoo adds to the product page (``itemscope`` of the page
 ``<div id="wrap">``) is removed, so Google sees a single ``Product`` and not two.
 The listing pages (``/shop``, categories) keep their microdata.
 
+Google Merchant Center feed
+===========================
+
+``/google-merchant.xml`` is a public product feed (RSS 2.0 with the ``g:`` namespace) with
+**one item per variant** of every published product:
+
+* ``g:id``: the Internal Reference of the variant (``<template>-<variant>`` if it has none).
+* ``g:item_group_id``: ``T<template id>``, so Google groups the variants of a product.
+* ``g:title`` (with the variant values), ``g:description``, ``g:link`` (with
+  ``#attribute_values=...`` so the customer lands on the variant), ``g:image_link`` (image of
+  the variant), ``g:availability``, ``g:price`` (and ``g:sale_price`` if discounted, same
+  price as the page, taxes included), ``g:brand``, ``g:mpn``, ``g:gtin`` (valid only),
+  ``g:identifier_exists`` (``no`` when there is no SKU), ``g:shipping_weight`` and
+  ``g:product_type``.
+* ``g:google_product_category`` if the parameter ``zynthian_seo_jsonld.google_category`` is set.
+
+Shipping and returns are **not** in the feed: they are set in the Merchant Center account
+(shipping rates by country and weight; returns: 30 days from reception, at the customer's
+expense, product price only). In Merchant Center: *Products > Feeds > Add feed >
+Scheduled fetch* with the URL of the feed.
+
 Configuration
 =============
 
