@@ -17,7 +17,18 @@ class ZynthianBuyBlock(http.Controller):
         template = request.env["product.template"].browse(int(product_template_id)).exists()
         if not template or not template.sudo().is_published or not template.sudo().sale_ok:
             return {}
-        return request.website._zyn_buy_block_info(template)
+        info = request.website._zyn_buy_block_info(template)
+        # "Ecommerce Description" of the product, shown in the buy block (kept
+        # up to date even after the page is saved from the website builder)
+        info["description_ecommerce"] = template.sudo().description_ecommerce or ""
+        # "Ship to" selector of the buy block (public visitors, as on the
+        # product page)
+        if request.env.user._is_public():
+            info["countries"] = [
+                {"id": country.id, "name": country.name}
+                for country in request.website._zyn_ship_countries()
+            ]
+        return info
 
     @http.route("/theme_zynthian/ship_country", type="json", auth="public", website=True)
     def ship_country(self, country_id=None):

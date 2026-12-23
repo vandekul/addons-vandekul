@@ -16,19 +16,22 @@
             <section class="s_zyn_hero o_zyn_section o_cc o_cc1 pt96 pb96" data-snippet="s_zyn_hero" data-name="Zynthian Hero">
                 <div class="container">
                     <div class="row align-items-center g-5">
-                        <div class="col-lg-6">
+                        <!-- on mobile the picture goes first, the text is long -->
+                        <div class="col-lg-6 order-last order-lg-first">
                             <p class="o_zyn_kicker h6">Zynthian V5.1 hardware</p>
-                            <h1 class="o_zyn_display">Built like an instrument.</h1>
+                            <h1 class="o_zyn_display"><span style="font-size: 3.25rem;">Built like an instrument.</span></h1>
                             <p class="lead">Sand-blasted, black anodized aluminium case. Machined aluminium knobs. A solid thermal block instead of a fan. And every part designed to work with the software it runs.</p>
+                            <p>The V5.1 is the most advanced kit to build your Zynthian and get a versatile synthesizer, powerful keyboard expander, audio processor, groovebox, sequencer, MIDI router and much more!</p>
+                            <p>It is very easy to assemble. We keep the DIY spirit while lowering the barrier, so everybody can enjoy the experience of building a powerful, professional-looking device that is designed to last, using high-quality materials and easy to repair.</p>
                             <p class="o_zyn_buttons">
-                                <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383" t-out="request and request.env['website']._zyn_price_from_fmt(383)">395.00 €</span></a>
-                                <a href="#action" class="btn btn-outline-primary">See it in action</a>
+                                <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary mb-2">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383" t-out="request and request.env['website']._zyn_price_from_fmt(383)">395.00 €</span></a>
+                                <a href="#action" class="btn btn-outline-primary mb-2">See it in action</a>
                             </p>
                         </div>
-                        <div class="col-lg-6">
+                        <div class="col-lg-6 order-first order-lg-last">
                             <a href="/shop/zynthian-v5-1-kit-383#attribute_values=48,22" class="o_zyn_hero_link">
-                                <img src="/theme_zynthian/static/src/img/home/v51_front_perspective.jpg" width="1280" height="850" loading="eager" fetchpriority="high" class="img img-fluid w-100 h-auto"
-                                    alt="Zynthian V5.1 seen in front perspective, with the launcher on the display and the RGB buttons lit"/>
+                                <img src="/theme_zynthian/static/src/img/home/v51_exploded_leds.jpg" width="1280" height="1442" loading="eager" fetchpriority="high" class="img img-fluid w-100 h-auto"
+                                    alt="Exploded render of the Zynthian V5.1 kit parts, with the button LEDs on"/>
                             </a>
                         </div>
                     </div>
@@ -246,13 +249,16 @@
         <!-- 4.6 Built to stay with you -->
             <section class="s_zyn_lasting o_zyn_section o_cc o_cc5 pt96 pb96" data-snippet="s_zyn_lasting" data-name="Zynthian Built to Last">
                 <div class="container">
-                    <div class="row">
-                        <div class="col-lg-8">
-                            <h2 class="o_zyn_title_xl">Built to stay with you</h2>
-                            <p class="o_zyn_text_xl">The V5.1 is built to be repaired, upgraded and carried from gig to gig.</p>
+                    <div class="row g-4 align-items-start">
+                        <div class="col-lg-5">
+                            <h2 class="o_zyn_title_xl">Designed for stage. Built to last</h2>
+                        </div>
+                        <div class="col-lg-6 offset-lg-1 o_zyn_lasting_text">
+                            <p class="lead">The Zynthian V5.1 is an excellent keyboard expander, reliable and robust, that you can configure to fit your needs on stage. It's light and small, easy to carry.</p>
+                            <p class="lead">The V5.1 is built to be repaired, upgraded and carried from gig to gig. With the VESA-mount gadget you can attach it to a wide variety of stands.</p>
                         </div>
                     </div>
-                    <div class="row g-4 mt-2">
+                    <div class="row g-4 mt-4">
                         <div class="col-lg-4 o_zyn_feature">
                             <h3>Stage-proof</h3>
                             <p>All-metal build, 9 to 48 V power input and a VESA mount to attach it to keyboard and mic stands.</p>
@@ -270,67 +276,46 @@
             </section>
 
         <!-- 4.7 Buy block -->
-            <t t-set="zyn_kit" t-value="request.env['product.template'].sudo().browse(383).exists() if request else None"/>
-            <t t-set="zyn_ptavs" t-value="zyn_kit and zyn_kit.attribute_line_ids.filtered(lambda l: (l.attribute_id.name or '').strip().lower() == 'assembly').product_template_value_ids"/>
-            <t t-set="zyn_ptav_kit" t-value="zyn_ptavs and zyn_ptavs.filtered(lambda v: (v.name or '').strip().lower() == 'diy kit')[:1]"/>
-            <t t-set="zyn_ptav_assembly" t-value="zyn_ptavs and zyn_ptavs.filtered(lambda v: (v.name or '').strip().lower() == 'assembly &amp; testing service')[:1]"/>
-            <t t-set="zyn_info" t-value="request.env['website']._zyn_buy_block_info_for_request(zyn_kit) if request and zyn_kit else {}"/>
-            <t t-set="zyn_base" t-value="zyn_info.get('kit_price', 395.0)"/>
-            <t t-set="zyn_extra" t-value="zyn_info.get('assembly_extra') or 0.0"/>
             <section id="buy" data-anchor="true" class="s_zyn_buy o_zyn_section o_cc o_cc1 pt104 pb104" data-snippet="s_zyn_buy" data-name="Zynthian Buy Block">
                 <div class="container">
                     <div class="row g-5">
                         <div class="col-lg-6">
                             <p class="o_zyn_kicker h6">KIT v5.1</p>
                             <h2>Get your Zynthian</h2>
-                            <p t-if="zyn_ptav_assembly">Build it yourself and see how every part fits together, or add our assembly service and receive it tested and ready to play.</p>
-                            <p t-else="">Build it yourself and see how every part fits together.</p>
-                            <img src="/theme_zynthian/static/src/img/home/v51_exploded_leds.jpg" width="1280" height="1442" loading="lazy" class="img img-fluid w-100 h-auto"
-                                alt="Exploded render of the Zynthian V5.1 kit parts, with the button LEDs on"/>
-                            <p class="mt-3"><a href="https://wiki.zynthian.org/index.php/Assembling_Zynthian_Kit_V5.1" target="_blank" class="fw-bold">Assembling instructions →</a></p>
+                            <p>Build it yourself and see how every part fits together.</p>
+                            <img src="/theme_zynthian/static/src/img/home/v51_front_perspective.jpg" width="1280" height="850" loading="lazy" class="img img-fluid w-100 h-auto"
+                                alt="Zynthian V5.1 seen in front perspective, with the launcher on the display and the RGB buttons lit"/>
                         </div>
                         <div class="col-lg-6">
-                            <div class="o_zyn_buy_card" t-att-data-product-template-id="zyn_kit.id if zyn_kit else 383">
+                            <div class="o_zyn_buy_card" data-product-template-id="383">
                                 <h3 class="o_zyn_buy_title">Zynthian V5.1</h3>
-                                <div class="o_zyn_buy_options o_not_editable" role="group" t-att-aria-label="'Choose how you get it' if zyn_ptav_assembly else 'Kit'" contenteditable="false">
-                                    <button type="button" class="o_zyn_buy_option active" aria-pressed="true"
-                                        data-zyn-option="kit" data-zyn-extra="0" t-att-data-attribute-value-id="zyn_ptav_kit.product_attribute_value_id.id if zyn_ptav_kit else None">
-                                        <span class="o_zyn_buy_option_text">
-                                            <strong>DIY kit · I’ll build it</strong>
-                                            <span>Straightforward assembly</span>
-                                        </span>
-                                        <span class="o_zyn_buy_option_price" t-out="zyn_info.get('kit_price_fmt') or '%.2f €' % zyn_base">395.00 €</span>
-                                    </button>
-                                    <button t-if="zyn_ptav_assembly" type="button" class="o_zyn_buy_option" aria-pressed="false"
-                                        data-zyn-option="assembly" t-att-data-zyn-extra="zyn_extra" t-att-data-attribute-value-id="zyn_ptav_assembly.product_attribute_value_id.id if zyn_ptav_assembly else None">
-                                        <span class="o_zyn_buy_option_text">
-                                            <strong>+ Assembly &amp; testing service</strong>
-                                            <span>We build and test it, ready to play</span>
-                                        </span>
-                                        <span class="o_zyn_buy_option_price" t-out="zyn_info.get('assembly_extra_fmt') or '+%.2f €' % zyn_extra">+145.00 €</span>
-                                    </button>
+                                <!-- "Ecommerce Description" of the product -->
+                                <div class="o_zyn_buy_description" t-out="request and request.env['product.template'].sudo().browse(383).exists().description_ecommerce">
+                                    <p>Build it yourself, or let us build and test it for you.</p>
                                 </div>
-                                <ul class="o_zyn_buy_includes">
-                                    <li data-zyn-show="kit">All the parts to build a complete V5.1</li>
-                                    <li data-zyn-show="kit">Step-by-step assembling instructions</li>
-                                    <li t-if="zyn_ptav_assembly" data-zyn-show="assembly" class="d-none">Assembled, flashed and tested by us</li>
-                                    <li t-if="zyn_ptav_assembly" data-zyn-show="assembly" class="d-none">Plug in and play the day it arrives</li>
-                                    <li>Case, main board, control board, 5″ display, thermal block, knobs, wiring and screws</li>
-                                    <li>Options: power supply (+15 €) and Raspberry Pi 5 (from +115 €)</li>
-                                </ul>
+                                <!-- "from" price, VAT note and "Ship to" country of the
+                                     visitor: filled in by s_zyn_buy.js (the saved values
+                                     are only a fallback) -->
                                 <div class="o_zyn_buy_total_row">
-                                    <span>Total</span>
-                                    <span class="o_zyn_buy_total" t-att-data-zyn-base="zyn_base" t-out="zyn_info.get('kit_price_fmt') or '%.2f €' % zyn_base">395.00 €</span>
+                                    <span>From</span>
+                                    <span class="o_zyn_buy_total">395.00 €</span>
                                 </div>
                                 <p class="o_zyn_buy_tax">
-                                    <span class="o_zyn_buy_tax_rate" t-out="zyn_info.get('tax_note') or 'VAT included'">VAT included</span><br/>
-                                    Taxes are calculated based on the shipping country.
+                                    <span class="o_zyn_buy_tax_rate">VAT included</span>
+                                    <span class="o_zyn_buy_tax_hint">Taxes are calculated based on the shipping country.</span>
                                 </p>
-                                <a href="/shop/zynthian-v5-1-kit-383" t-att-href="zyn_kit.website_url if zyn_kit else None" class="btn btn-primary w-100 o_zyn_buy_cta">Add to cart</a>
+                                <div class="o_zyn_buy_ctas">
+                                    <!-- Standard "Add to cart" button of website_sale: only
+                                         the product template, so it opens the product
+                                         configurator (Raspberry Pi, PSU, optional products) -->
+                                    <button type="button" class="btn btn-primary o_zyn_buy_cta s_add_to_cart_btn" data-product-template-id="383" data-action="add_to_cart">Add to cart</button>
+                                    <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-outline-primary o_zyn_buy_cta">Product details</a>
+                                </div>
                                 <p class="o_zyn_buy_note mb-0">
                                     Worldwide shipping · <a href="#faq">Shipping &amp; duties</a>
                                 </p>
                             </div>
+                            <p class="mt-3 text-end"><a href="https://wiki.zynthian.org/index.php/Assembling_Zynthian_Kit_V5.1" target="_blank" class="fw-bold">Assembling instructions →</a></p>
                         </div>
                     </div>
                 </div>

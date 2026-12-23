@@ -7,7 +7,6 @@ $zyn-red: o-color('o-color-1');            // #862121
 $zyn-black: o-color('o-color-5');          // #0D0A0B
 $zyn-grey-text: #5F5F5F;
 $zyn-display-font: 'Space Grotesk', $font-family-base;
-$zyn-mono-font: 'IBM Plex Mono', monospace;
 $zyn-dark-text: rgba(#FFFFFF, .6);         // body text on dark sections (7:1)
 $zyn-dark-strong: rgba(#FFFFFF, .85);
 
@@ -20,6 +19,22 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
 .o_cc5 .o_zyn_kicker,
 .o_cc4 .o_zyn_kicker {
     color: $zyn-dark-strong !important;
+}
+
+// Two typefaces on the home page: Space Grotesk for the titles and Inter for
+// the text (not the theme's Montserrat headings nor its IBM Plex Mono lead)
+#wrapwrap .o_zyn_section {
+    h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
+        font-family: $zyn-display-font;
+    }
+    h2, .h2 {
+        font-weight: 700;
+    }
+    p.lead {
+        font-family: $font-family-base;
+        font-size: 1.125rem;
+        line-height: 1.7;
+    }
 }
 
 .o_zyn_section {
@@ -75,9 +90,9 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
         color: $zyn-dark-text;
     }
 
-    // "01", "02"... small mono step numbers
+    // "01", "02"... small step numbers
     .o_zyn_step {
-        font-family: $zyn-mono-font;
+        font-family: $font-family-base;
         font-size: .8125rem;
         line-height: 1.4;
         margin-bottom: .5rem;
@@ -330,7 +345,7 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
     }
 
     .o_zyn_video_source {
-        font-family: $zyn-mono-font;
+        font-family: $font-family-base;
         font-size: .75rem;
         line-height: 1.5;
         margin-bottom: 0;
@@ -342,7 +357,8 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
 // -----------------------------------------------------------------------------
 
 .s_zyn_lasting {
-    .o_zyn_text_xl {
+    // two paragraphs next to the title: body colour, not the big statement size
+    .o_zyn_lasting_text .lead {
         color: $zyn-dark-text;
         font-weight: 400;
     }
@@ -367,73 +383,19 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
     }
 
     .o_zyn_buy_title {
-        font-family: $zyn-display-font;
         font-weight: 700;
         font-size: 1.875rem;
         margin: 0;
-    }
-
-    .o_zyn_buy_options {
-        display: flex;
-        flex-direction: column;
-        gap: .625rem;
-    }
-
-    .o_zyn_buy_option {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 1rem;
-        width: 100%;
-        min-height: 2.75rem;
-        padding: 1rem 1.125rem;
-        text-align: left;
-        font: inherit;
-        line-height: 1.5;
-        color: $zyn-black;
-        background-color: #FFFFFF;
-        border: 3px solid rgba(#000000, .12);
-        cursor: pointer;
-        transition: border-color .2s ease-in-out, background-color .2s ease-in-out;
-
-        &:hover {
-            border-color: rgba(#000000, .4);
-        }
-        &:focus-visible {
-            outline: 2px solid $zyn-red;
-            outline-offset: 2px;
-        }
-        &.active,
-        &[aria-pressed="true"] {
-            background-color: o-color('o-color-3');
-            border-color: $zyn-black;
-        }
-    }
-
-    .o_zyn_buy_option_text {
-        display: flex;
-        flex-direction: column;
-        gap: .125rem;
-
-        strong {
-            font-size: 1rem;
-        }
-        span {
-            color: $zyn-grey-text;
-            font-size: .875rem;
-        }
-    }
-
-    .o_zyn_buy_option_price {
-        font-weight: 700;
-        font-size: 1.125rem;
-        white-space: nowrap;
     }
 
     .o_zyn_buy_includes {
         margin: 0;
         padding-left: 1.25rem;
         line-height: 1.7;
+    }
+
+    .o_zyn_buy_description > :last-child {
+        margin-bottom: 0;
     }
 
     .o_zyn_buy_total_row {
@@ -445,22 +407,57 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
     }
 
     .o_zyn_buy_total {
+        font-family: $zyn-display-font;
         font-weight: 700;
         font-size: 2rem;
         color: $zyn-red;
     }
 
-    // "VAT included: 21% (Spain)", right under the total
+    // "VAT included: 21% (Spain)" and the "Ship to" country, under the price
     .o_zyn_buy_tax {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: .375rem;
         margin: -.5rem 0 0;
         text-align: right;
         font-size: .8125rem;
         line-height: 1.5;
     }
 
-    .o_zyn_buy_cta {
-        padding-top: 1rem;
-        padding-bottom: 1rem;
+    .o_zyn_ship_to {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: .375rem;
+        margin: 0;
+
+        select {
+            max-width: 14rem;
+            padding: .125rem 1.75rem .125rem .5rem;
+            font-size: .8125rem;
+            border: 1px solid rgba(#000000, .25);
+            border-radius: 0;
+            background-color: #FFFFFF;
+        }
+    }
+
+    .o_zyn_ship_detected {
+        font-size: .6875rem;
+        color: $zyn-grey-text;
+    }
+
+    .o_zyn_buy_ctas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+
+        .o_zyn_buy_cta {
+            flex: 1 1 12rem;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
     }
 
     .o_zyn_buy_note {
@@ -518,7 +515,7 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
     .accordion-button {
         min-height: 2.75rem;
         padding: 1.125rem 0;
-        font-family: $headings-font-family;
+        font-family: $zyn-display-font;
         font-size: 1.125rem;
         font-weight: 600 !important;
         line-height: 1.4;
