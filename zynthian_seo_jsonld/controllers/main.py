@@ -74,7 +74,7 @@ class ZynthianMerchantFeed(http.Controller):
             "https://schema.org/InStock": "in_stock",
             "https://schema.org/BackOrder": "backorder",
             "https://schema.org/OutOfStock": "out_of_stock",
-        }[template._zyn_jsonld_availability(info)]
+        }[template._zyn_jsonld_availability(info, variant)]
         lines = [
             ("g:id", sku or "%s-%s" % (template.id, variant.id)),
             ("g:item_group_id", "T%s" % template.id),

@@ -10,13 +10,15 @@ from odoo.tools import html2plaintext
 class ProductTemplate(models.Model):
     _inherit = "product.template"
 
-    def _zyn_jsonld_availability(self, combination_info):
-        """schema.org availability from the stock data of the combination."""
-        if not combination_info.get("is_storable"):
+    def _zyn_jsonld_availability(self, combination_info, variant=None):
+        """schema.org availability of a variant (stock data is read from the variant:
+        combination_info only carries the free quantity)."""
+        variant = (variant or self.product_variant_id).sudo()
+        if not variant.is_storable:
             return "https://schema.org/InStock"
         if combination_info.get("free_qty", 0) > 0:
             return "https://schema.org/InStock"
-        if combination_info.get("allow_out_of_stock_order"):
+        if variant.allow_out_of_stock_order:
             return "https://schema.org/BackOrder"
         return "https://schema.org/OutOfStock"
 
@@ -60,7 +62,7 @@ class ProductTemplate(models.Model):
                 "price": "%.2f" % combination_info["price"],
                 "priceCurrency": website.currency_id.name,
                 "itemCondition": "https://schema.org/NewCondition",
-                "availability": self._zyn_jsonld_availability(combination_info),
+                "availability": self._zyn_jsonld_availability(combination_info, variant),
             }
         out = json.dumps(data, ensure_ascii=False)
         # never let the data close the <script> element
