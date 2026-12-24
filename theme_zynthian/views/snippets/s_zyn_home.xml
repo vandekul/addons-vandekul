@@ -12,24 +12,27 @@
 <template id="s_zyn_hero" name="Zynthian Hero">
     <section class="s_zyn_hero o_zyn_section o_cc o_cc1 pt96 pb96" data-snippet="s_zyn_hero" data-name="Zynthian Hero">
         <div class="container">
-            <div class="row align-items-center g-5">
-                <!-- on mobile the picture goes first, the text is long -->
-                <div class="col-lg-6 order-last order-lg-first">
+            <!-- grid (home.scss): on mobile kicker and title, picture, text; on desktop the
+                 picture on the right of the title and the text -->
+            <div class="o_zyn_hero_grid">
+                <div class="o_zyn_hero_head">
                     <p class="o_zyn_kicker h6">Zynthian V5.1 hardware</p>
                     <h1 class="o_zyn_display">Built like an instrument.</h1>
-                    <p class="lead">Sand-blasted, black anodized aluminium case. Machined aluminium knobs. A solid thermal block instead of a fan. And every part designed to work with the software it runs.</p>
-                    <p>The V5.1 is the most advanced kit to build your Zynthian and get a versatile synthesizer, powerful keyboard expander, audio processor, groovebox, sequencer, MIDI router and much more!</p>
-                    <p>It is very easy to assemble. We keep the DIY spirit while lowering the barrier, so everybody can enjoy the experience of building a powerful, professional-looking device that is designed to last, using high-quality materials and easy to repair.</p>
-                    <p class="o_zyn_buttons">
-                        <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary mb-2">Get your V5.1 · from <span class="o_zyn_price_from" data-product-template-id="383" t-out="request and request.env['website']._zyn_price_from_fmt(383)">395.00 €</span></a>
-                        <a href="#action" class="btn btn-outline-primary mb-2">See it in action</a>
-                    </p>
                 </div>
-                <div class="col-lg-6 order-first order-lg-last">
+                <div class="o_zyn_hero_media">
                     <a href="/shop/zynthian-v5-1-kit-383#attribute_values=48,22" class="o_zyn_hero_link">
                         <img src="/theme_zynthian/static/src/img/home/v51_exploded_leds.jpg" width="1280" height="1442" loading="eager" fetchpriority="high" class="img img-fluid w-100 h-auto"
                             alt="Exploded render of the Zynthian V5.1 kit parts, with the button LEDs on"/>
                     </a>
+                </div>
+                <div class="o_zyn_hero_body">
+                    <p class="lead">The V5.1 is the most advanced kit to build your Zynthian and get a versatile synthesizer, powerful keyboard expander, audio processor, groovebox, sequencer, MIDI router and much more!</p>
+                    <p>It is very easy to assemble. We keep the DIY spirit while lowering the barrier, so everybody can enjoy the experience of building a powerful, professional-looking device that is designed to last, using high-quality materials and easy to repair.</p>
+                    <p>Sand-blasted, black anodized aluminium case. Machined aluminium knobs. A solid thermal block instead of a fan. And every part designed to work with the software it runs.</p>
+                    <p class="o_zyn_buttons">
+                        <a href="/shop/zynthian-v5-1-kit-383" class="btn btn-primary mb-2">Get your V5.1</a>
+                        <a href="#action" class="btn btn-outline-primary mb-2">See it in action</a>
+                    </p>
                 </div>
             </div>
         </div>
@@ -346,11 +349,11 @@
     names...). Same parameters as the product snippet of the
     current home: "Showroom" category, 16 products, Newest Products filter.
 -->
-<template id="s_zyn_rig" name="Zynthian Complete your Rig">
+<template id="s_zyn_rig" name="Zynthian Other Products">
     <t t-set="zyn_filter" t-value="request and request.env.ref('website_product_snippets_ucs.dynamic_filter_newest_products_template', raise_if_not_found=False)"/>
     <t t-set="zyn_showroom" t-value="request and request.env['product.public.category'].sudo().search([('name', '=', 'Showroom')], limit=1)"/>
     <section class="s_dynamic_snippet_products_template s_product_template_add_to_cart s_zyn_rig o_zyn_section o_cc o_cc1 bg-o-color-3 s_dynamic s_dynamic_empty pt96 pb96"
-        data-snippet="s_dynamic_snippet_products_template" data-name="Zynthian Complete your Rig"
+        data-snippet="s_dynamic_snippet_products_template" data-name="Zynthian Other Products"
         data-custom-template-data="{}"
         t-att-data-filter-id="zyn_filter and zyn_filter.id"
         data-template-key="website_product_snippets_ucs.dynamic_filter_template_product_template_add_to_cart"
@@ -361,7 +364,7 @@
             <div class="row s_nb_column_fixed">
                 <section class="s_dynamic_snippet_title oe_unremovable oe_unmovable d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 pb-4">
                     <div>
-                        <h2 class="mb-0">Complete your rig</h2>
+                        <h2 class="mb-0">Other Products</h2>
                     </div>
                     <div>
                         <a href="/shop/category/all-10" class="btn btn-primary">All parts &amp; accessories</a>
@@ -404,15 +407,8 @@
                             <button type="button" id="zyn_faq_button_2" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_2" aria-controls="zyn_faq_tab_2" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">Do I pay import duties?</span></button>
                             <div id="zyn_faq_tab_2" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_2">
                                 <div class="accordion-body">
-                                    <p>Inside the EU, no. Orders to the USA and other countries ship DAP: duties and taxes are paid by the customer on delivery.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="accordion-item position-relative z-1" data-name="Accordion Item">
-                            <button type="button" id="zyn_faq_button_6" class="accordion-header accordion-button collapsed justify-content-between gap-2 bg-transparent h6-fs fw-bold text-decoration-none text-reset transition-none" data-bs-target="#zyn_faq_tab_6" aria-controls="zyn_faq_tab_6" data-bs-toggle="collapse" aria-expanded="false"><span class="flex-grow-1">How much will I pay on delivery in the US?</span></button>
-                            <div id="zyn_faq_tab_6" class="accordion-collapse collapse" data-bs-parent="#zyn_faq_accordion" role="region" aria-labelledby="zyn_faq_button_6">
-                                <div class="accordion-body">
-                                    <p>Around 13–15% of the order value: a 10% import duty, the US Customs fee and the carrier's handling fee. <a href="/shipping-to-the-us">See how it works</a>.</p>
+                                    <p>We ship from Spain, so orders within the European Union have no import duties.</p>
+                                    <p>Orders to the USA and other countries outside the EU ship DAP (Delivered at Place): any import duties, taxes or carrier fees are paid by the customer on delivery. These charges are set by the destination country and can change at any time, so we can't tell you the exact amount in advance.</p>
                                 </div>
                             </div>
                         </div>
@@ -491,7 +487,7 @@
             t-thumbnail="/website/static/src/img/snippets_thumbs/s_add_to_cart.svg">
             <keywords>zynthian, buy, kit, assembly, price</keywords>
         </t>
-        <t t-snippet="theme_zynthian.s_zyn_rig" string="Complete your Rig" group="zynthian"
+        <t t-snippet="theme_zynthian.s_zyn_rig" string="Other Products" group="zynthian"
             t-thumbnail="/website/static/src/img/snippets_thumbs/s_dynamic_products.svg">
             <keywords>zynthian, accessories, products</keywords>
         </t>

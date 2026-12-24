@@ -149,6 +149,49 @@ $zyn-dark-strong: rgba(#FFFFFF, .85);
     .lead {
         max-width: 36.25rem;
     }
+
+    // Mobile: less white space above the title and below the buttons
+    // (#wrapwrap: beats the !important of the pt96 / pb96 classes)
+    @include media-breakpoint-down(lg) {
+        #wrapwrap &.pt96 {
+            padding-top: 2rem !important;
+        }
+        #wrapwrap &.pb96 {
+            padding-bottom: 3rem !important;
+        }
+    }
+
+    // Mobile: kicker and title, picture, text. Desktop: title and text on the left, the
+    // picture on the right, both blocks centred around the middle of it.
+    .o_zyn_hero_grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2rem;
+
+        > * > :last-child {
+            margin-bottom: 0;
+        }
+
+        @include media-breakpoint-up(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-areas: "head media" "body media";
+            column-gap: 3rem;
+            row-gap: 1.5rem;
+
+            .o_zyn_hero_head {
+                grid-area: head;
+                align-self: end;
+            }
+            .o_zyn_hero_media {
+                grid-area: media;
+                align-self: center;
+            }
+            .o_zyn_hero_body {
+                grid-area: body;
+                align-self: start;
+            }
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------

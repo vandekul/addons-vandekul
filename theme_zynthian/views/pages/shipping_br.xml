@@ -159,8 +159,8 @@
 <record id="page_shipping_br" model="theme.website.page">
     <field name="view_id" ref="page_shipping_br_view"/>
     <field name="url">/shipping-to-brazil</field>
-    <field name="is_published" eval="True"/>
-    <field name="website_indexed" eval="True"/>
+    <field name="is_published" eval="False"/>
+    <field name="website_indexed" eval="False"/>
     <field name="website_meta_title">Shipping to Brazil – Import Duty, ICMS and Fees | Zynthian</field>
     <field name="website_meta_description">What you pay on delivery when ordering a Zynthian from Brazil: 60% import duty, state ICMS of 17–20% and the FedEx or UPS fees, with two examples and the sources. Approximate, for guidance only.</field>
 </record>

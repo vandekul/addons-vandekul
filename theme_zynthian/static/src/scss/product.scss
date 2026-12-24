@@ -654,7 +654,7 @@ $zyn-mono-font: 'IBM Plex Mono', monospace;
 }
 
 // -----------------------------------------------------------------------------
-// Import costs paid on delivery (product page, cart and checkout summaries)
+// Import costs paid on delivery (payment step, outside the EU)
 // -----------------------------------------------------------------------------
 
 .o_zyn_import_note {
@@ -686,10 +686,6 @@ $zyn-mono-font: 'IBM Plex Mono', monospace;
         &:hover {
             color: $zyn-red;
         }
-    }
-
-    #cart_total & {
-        margin: 1rem 0 0;
     }
 }
 
